@@ -62,6 +62,11 @@ textarea{font:inherit;color:inherit;width:100%;border:2px solid #e9b4c6;border-r
 .sw button{min-width:68px;padding:8px 12px;background:#fff;color:var(--ink);box-shadow:inset 0 0 0 2px var(--deep)}.sw button[aria-pressed=true],.sw [data-a=card]{background:var(--deep);color:#fff}
 .two [data-a=call][aria-pressed=true]{background:var(--sun);color:var(--ink)}
 .log{width:100%;background:var(--deep);border-radius:12px;padding:8px 14px;text-align:center}.card{min-height:250px}.mi{background:#fff;border-radius:12px;padding:8px 12px;width:100%;line-height:1.35}li b{text-align:right;line-height:1.2}
+[hidden]{display:none!important}.ppl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 10px}.ppl .row{grid-template-columns:26px minmax(0,1fr) 26px;gap:3px}.ppl input{padding:6px;font-size:16px}.ppl{margin-inline:-6px}
+.crowd{height:150px}.clock.sm{font-size:72px}.add:disabled{opacity:.5}
+.fold{display:flex;justify-content:space-between;align-items:center;gap:12px;text-align:left;background:none;color:var(--ink);padding:0;font-weight:600;line-height:1.35}.fold b{font:400 22px/1.2 "Lilita One",Nunito,sans-serif}
+.fold i{flex:none;width:12px;height:12px;margin:0 6px;border:solid var(--deep);border-width:0 4px 4px 0;transform:rotate(45deg)}.fold[aria-expanded=true] i{transform:rotate(225deg)}
+.sw.off>div{opacity:.72}.sw button:disabled{opacity:.55}
 ol{list-style:none;margin:0;padding:0;display:grid;gap:6px}li{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:10px;align-items:center;overflow-wrap:anywhere}li b{font-size:20px}
 main{padding-top:calc(24px + env(safe-area-inset-top,0px))}.foot{padding-bottom:calc(20px + env(safe-area-inset-bottom,0px))}
 </style>
@@ -483,6 +488,522 @@ It's just a little sting|A lie before pain|Cotton wool|Blow on it
 I gave birth to you|The ultimate card|Guilt, instantly|Hours and hours of it
 You're not leaving dressed like that|Turn around|Back to the cupboard|Dad agrees without looking`
 }).map(([k,t])=>[k,t.trim().split('\n').map(l=>{const [w,...h]=l.split('|');return [w,h]})]));
+// Too-obvious words nobody may say: word:banned,banned,banned
+const BANNED=Object.fromEntries(`
+Braai:fire,meat,grill
+Bunny chow:bread,curry,Durban
+Load shedding:Eskom,electricity,dark
+Taxi rank:minibus,driver,transport
+Gatsby:Cape Town,chips,roll
+Vuvuzela:blow,soccer,trumpet
+Table Mountain:Cape Town,flat,cable car
+Kruger Park:animals,safari,lion
+Amapiano:music,dance,log drum
+Biltong:dried,meat,beef
+Koeksister:syrup,plait,sweet
+Pap:maize,porridge,meal
+Gogo:granny,grandmother,old
+Robben Island:Mandela,prison,ferry
+Spaza shop:shop,township,buy
+Chakalaka:spicy,relish,beans
+Springboks:rugby,World Cup,Siya
+Kota:bread,quarter,chips
+Melktert:milk,tart,cinnamon
+Car guard:parking,car,tip
+Rooibos:tea,red,drink
+Durban beachfront:Durban,sea,sand
+Lobola:cows,marriage,bride
+Potholes:road,hole,tyre
+Boerewors:sausage,braai,roll
+Matric dance:dress,school,matric
+Stokvel:money,savings,club
+Hadeda:bird,noise,fly
+Magwinya:fat cake,dough,fried
+Robot:traffic,light,red
+Bakkie:car,truck,load
+Gumboots:shoes,rubber,rain
+Sunday kos:Sunday,lunch,rice
+Mopane worms:worm,tree,insect
+Big Five:animals,lion,five
+Vetkoek:dough,fried,mince
+Soweto:township,Johannesburg,Mandela
+Garden Route:drive,Knysna,coast
+Ama2000:young,born,2000
+Shisa nyama:meat,braai,grill
+Heritage Day:culture,September,braai
+Boxer braids:hair,plait,head
+Mrs Ball's:chutney,bottle,sauce
+Amagwinya queue:line,wait,fat cake
+Cape Minstrels:Cape Town,carnival,parade
+Drakensberg:mountain,hike,dragon
+Sho't left:travel,taxi,turn
+Lotto:numbers,win,ticket
+Pizza:Italian,cheese,slice
+Sushi:fish,Japanese,rice
+Popcorn:movies,corn,pop
+Pancakes:flip,syrup,flat
+Ice cream:cold,cone,scoop
+Burger:bun,patty,McDonald's
+Watermelon:fruit,green,pips
+Boiled egg:chicken,shell,yolk
+Spaghetti:pasta,Italian,long
+Hot chips:potato,fried,salt
+Chocolate:sweet,cocoa,brown
+Curry:spicy,Indian,hot
+Avocado:green,pip,guacamole
+Peanut butter:nuts,spread,jam
+Cereal:milk,breakfast,bowl
+Birthday cake:candles,party,age
+Garlic bread:garlic,butter,bread
+Pineapple:fruit,pizza,spiky
+Doughnut:hole,round,ring
+Salad:lettuce,healthy,green
+Noodles:two-minute,Maggi,packet
+Cheese:milk,yellow,mouse
+Banana:yellow,fruit,peel
+Coffee:caffeine,drink,beans
+Toast:bread,breakfast,butter
+Onion:cry,vegetable,rings
+Lemon:sour,yellow,fruit
+Chilli:hot,spicy,red
+Soup:spoon,bowl,liquid
+Rice:grain,white,Asian
+Bacon:pig,pork,breakfast
+Mango:fruit,orange,juicy
+Honey:bee,sweet,sticky
+Tomato sauce:red,ketchup,chips
+Marshmallow:fire,pink,fluffy
+Oats:porridge,breakfast,horse
+Fish fingers:fish,fingers,frozen
+Milkshake:milk,straw,ice cream
+Mushroom:fungus,Mario,grow
+Grapes:wine,bunch,fruit
+Airport:plane,fly,passport
+Beach:sand,sea,swim
+Hospital:doctor,sick,nurse
+School:teacher,learn,class
+Cinema:movie,popcorn,screen
+Gym:weights,exercise,muscles
+Casino:gamble,money,cards
+Wedding venue:marry,bride,dress
+Prison:jail,criminal,bars
+Zoo:animals,cage,lion
+Supermarket:groceries,trolley,shop
+Library:books,read,quiet
+Hotel:sleep,room,holiday
+Church:pray,God,Sunday
+Nightclub:dance,music,drinks
+Farm:animals,tractor,cows
+Petrol station:fuel,car,fill
+Museum:history,old,art
+Dentist's chair:teeth,mouth,drill
+Swimming pool:water,swim,dive
+Stadium:soccer,sport,fans
+Elevator:lift,up,button
+Campsite:tent,fire,outdoors
+Hair salon:hair,cut,blow-dry
+Police station:police,arrest,crime
+Graveyard:dead,bury,tombstone
+Theme park:rides,rollercoaster,Gold Reef
+Island:sea,palm,water
+Desert:sand,dry,camel
+Space:stars,rocket,planet
+Courtroom:judge,lawyer,guilty
+Waiting room:wait,doctor,sit
+Car wash:car,soap,clean
+Bank:money,card,ATM
+Rooftop:top,high,roof
+Basement:under,downstairs,dark
+Bus stop:bus,wait,bench
+Elephant:trunk,big,grey
+Penguin:ice,black and white,bird
+Giraffe:tall,neck,spots
+Shark:teeth,sea,Jaws
+Chicken:eggs,KFC,bird
+Monkey:banana,tree,swing
+Snake:bite,poison,slither
+Crocodile:river,teeth,reptile
+Cat:meow,pet,milk
+Octopus:eight,tentacles,sea
+Bat:fly,Batman,cave
+Kangaroo:Australia,pouch,jump
+Spider:web,eight,legs
+Lion:king,roar,mane
+Hippo:water,fat,river
+Parrot:talk,bird,pirate
+Tortoise:slow,shell,old
+Cow:milk,beef,moo
+Dolphin:sea,jump,smart
+Frog:jump,green,prince
+Ostrich:bird,egg,run
+Mosquito:bite,malaria,buzz
+Meerkat:stand,Timon,desert
+Horse:ride,race,saddle
+Rhino:horn,poach,grey
+Goat:beard,horns,Messi
+Pig:pork,mud,pink
+Owl:night,wise,bird
+Sloth:slow,lazy,tree
+Zebra:stripes,black and white,crossing
+Camel:hump,desert,water
+Butterfly:caterpillar,wings,colourful
+Cockroach:dirty,insect,kitchen
+Dog:bark,pet,bone
+Peacock:feathers,bird,blue
+Hamster:wheel,cage,pet
+Whale:big,sea,water
+Bee:honey,sting,buzz
+Toilet:flush,bathroom,sit
+Fridge:cold,food,kitchen
+Pillow:head,sleep,soft
+Toothbrush:teeth,brush,mouth
+Remote control:TV,channel,buttons
+Mirror:reflection,look,face
+Kettle:boil,water,tea
+Washing machine:clothes,clean,spin
+Couch:sit,lounge,TV
+Umbrella:rain,wet,open
+Candle:wax,light,flame
+Scissors:cut,paper,sharp
+Blanket:warm,cold,bed
+Doorbell:ring,door,ding
+Microwave:heat,food,oven
+Broom:sweep,floor,fly
+Phone charger:battery,cable,plug
+Curtains:window,close,light
+Alarm clock:wake,morning,time
+Ladder:climb,up,steps
+Wi-Fi router:internet,signal,password
+Socks:feet,shoes,pair
+Soap:wash,clean,hands
+Wheelie bin:rubbish,trash,dirt
+Bathtub:bath,water,bubbles
+Stairs:up,steps,climb
+Television:watch,screen,TV
+Iron:clothes,hot,creases
+Key:lock,door,open
+Toaster:bread,toast,pop
+Vacuum cleaner:carpet,suck,Hoover
+Bed:sleep,mattress,night
+Plunger:toilet,blocked,push
+Tupperware:food,plastic,leftovers
+Duct tape:stick,silver,roll
+Garden hose:water,garden,plants
+Doctor:sick,hospital,medicine
+Teacher:school,class,learn
+Pilot:plane,fly,airport
+Chef:cook,food,kitchen
+Police officer:arrest,crime,gun
+Magician:trick,rabbit,wand
+Farmer:farm,crops,tractor
+DJ:music,party,mix
+Hairdresser:hair,cut,scissors
+Lawyer:court,law,judge
+Plumber:pipes,toilet,leak
+Firefighter:fire,hose,truck
+Astronaut:space,moon,rocket
+Photographer:camera,photo,picture
+Waiter:food,restaurant,tip
+Lifeguard:beach,swim,drown
+Judge:court,gavel,guilty
+Comedian:jokes,funny,laugh
+Builder:house,bricks,hammer
+Referee:whistle,sport,match
+Security guard:gate,guard,protect
+Taxi driver:taxi,drive,car
+Influencer:Instagram,followers,TikTok
+Nurse:hospital,doctor,injection
+Spy:secret,James Bond,agent
+President:country,vote,leader
+Butcher:meat,knife,cow
+Cleaner:clean,mop,broom
+Wedding planner:wedding,bride,organise
+Actor:movie,TV,act
+Mechanic:car,fix,engine
+Babysitter:kids,baby,parents
+Tour guide:tourist,travel,show
+Weather presenter:rain,sun,TV
+Pickpocket:steal,wallet,thief
+Karaoke:sing,microphone,song
+Fishing:fish,rod,hook
+Camping:tent,outdoors,fire
+Bowling:ball,pins,strike
+Yoga:stretch,mat,pose
+Skydiving:plane,parachute,jump
+Surfing:wave,board,sea
+Swimming:water,pool,costume
+Chess:king,queen,board
+Boxing:punch,gloves,ring
+Hide and seek:hide,find,count
+Moving house:boxes,new,furniture
+First date:romantic,dinner,love
+Job interview:work,CV,hire
+Road trip:car,drive,far
+Rugby:ball,Springboks,tackle
+Golf:ball,hole,club
+Shopping:buy,mall,money
+Painting:brush,art,colour
+Hiking:walk,mountain,trail
+Netball:ball,goal,girls
+Gardening:plants,soil,flowers
+Sleeping:bed,night,dream
+Driving test:car,licence,K53
+Dancing:music,move,party
+Skipping school:bunk,class,teacher
+Selfie:photo,phone,camera
+Gossiping:talk,secret,rumour
+Video games:PlayStation,play,controller
+Poker:cards,bluff,money
+Tug of war:rope,pull,team
+Babysitting cousins:kids,family,look after
+Skinny dipping:naked,clothes,swim
+Proposal:ring,marry,knee
+Queueing:line,wait,stand
+Nelson Mandela:president,Madiba,prison
+Trevor Noah:comedian,funny,Daily Show
+Tyla:Water,singer,dance
+Black Coffee:DJ,music,Grammy
+Siya Kolisi:rugby,captain,Springboks
+Charlize Theron:actress,Oscar,Hollywood
+Miriam Makeba:singer,Pata Pata,Mama Africa
+Beyoncé:singer,Jay-Z,Queen B
+Taylor Swift:singer,Swifties,Eras
+Rihanna:singer,Umbrella,Fenty
+Michael Jackson:Thriller,moonwalk,glove
+Bob Marley:reggae,Jamaica,dreadlocks
+Lionel Messi:soccer,Argentina,Barcelona
+Cristiano Ronaldo:soccer,Portugal,Siuuu
+Usain Bolt:run,fast,Jamaica
+Serena Williams:tennis,racket,Venus
+Oprah Winfrey:talk show,car,TV
+Albert Einstein:genius,science,E=mc²
+Shakira:hips,Waka Waka,Colombia
+Eminem:rap,white,Slim Shady
+Adele:singer,Hello,British
+Elvis Presley:king,rock and roll,singer
+Drake:rapper,Canada,Hotline Bling
+Cleopatra:Egypt,queen,pharaoh
+Father Christmas:presents,December,beard
+Guitar:strings,play,music
+Drums:hit,sticks,beat
+Piano:keys,play,music
+Microphone:sing,voice,loud
+Headphones:ears,listen,music
+National anthem:country,song,sing
+Choir:sing,group,church
+Autograph:sign,famous,name
+Paparazzi:photos,camera,celebrity
+Music festival:concert,stage,bands
+Titanic:ship,iceberg,Jack
+The Lion King:Simba,lion,Mufasa
+Shrek:ogre,donkey,green
+Harry Potter:wizard,magic,Hogwarts
+Spider-Man:web,spider,Marvel
+Batman:bat,Gotham,Robin
+James Bond:spy,007,agent
+Jurassic Park:dinosaur,island,T-rex
+Frozen:Elsa,ice,Let It Go
+Finding Nemo:fish,Dory,sea
+Black Panther:Wakanda,Marvel,T'Challa
+Squid Game:Korea,red light,Netflix
+Money Heist:bank,robbery,mask
+Game of Thrones:dragons,king,winter
+Friends:Ross,Rachel,coffee
+The Simpsons:Homer,Bart,cartoon
+Mr Bean:funny,British,teddy
+Barbie:doll,pink,Ken
+Star Wars:space,lightsaber,Darth Vader
+Avatar:blue,Pandora,aliens
+Toy Story:toys,Woody,Buzz
+King Kong:gorilla,monkey,building
+Zombie film:dead,brains,bite
+Horror film:scary,ghost,scream
+Romantic comedy:love,funny,kiss
+Soap opera:Generations,drama,TV
+Reality show:Big Brother,real,TV
+Cartoon:animated,kids,draw
+Superhero:cape,powers,save
+Villain:bad,evil,hero
+Movie trailer:preview,movie,advert
+Cliffhanger:ending,suspense,episode
+Subtitles:read,words,translate
+Oscars:award,movie,red carpet
+Pirates:ship,treasure,eye patch
+Homework:school,teacher,home
+Detention:punishment,school,after
+Principal's office:principal,trouble,school
+Assembly:school,hall,morning
+Tuck shop:sweets,buy,school
+School uniform:clothes,tie,blazer
+Exam:test,study,write
+Report card:marks,parents,grades
+Class clown:funny,jokes,class
+School bus:bus,drive,yellow
+Maths:numbers,sums,algebra
+Calculator:numbers,maths,buttons
+Lunchbox:food,sandwich,lunch
+Sports day:run,race,athletics
+School play:act,stage,drama
+Substitute teacher:teacher,replace,absent
+Crush:like,love,boy
+Bully:mean,fight,hurt
+Blackboard:chalk,write,teacher
+Glue stick:stick,paper,Pritt
+School trip:bus,outing,visit
+Fire drill:fire,alarm,practice
+Library book:read,library,return
+Best friend:friend,together,bestie
+Science lab:experiment,chemicals,Bunsen
+Swimming gala:swim,pool,race
+Prefect:leader,school,head
+Permission slip:sign,parents,form
+Cheating:copy,test,caught
+First day:new,start,nervous
+School photo:picture,camera,smile
+Spelling test:spell,words,letters
+Break time:play,eat,bell
+Love letter:love,write,heart
+Backpack:bag,carry,books
+Because I said so:why,reason,said
+There's food at home:McDonald's,food,home
+Wait till your father gets home:dad,trouble,father
+Close the door:door,open,shut
+Put on a jersey:cold,warm,jersey
+Who finished the milk?:milk,fridge,empty
+Money doesn't grow on trees:money,tree,expensive
+If your friends jumped off a bridge:bridge,jump,friends
+Don't talk to strangers:strangers,danger,talk
+I'm not angry, just disappointed:angry,sad,disappointed
+Clean your room:room,tidy,mess
+We'll see:maybe,see,no
+Five more minutes:minutes,time,wait
+Don't make me come up there:stairs,noise,upstairs
+When I was your age:young,age,old days
+Eat your vegetables:greens,broccoli,plate
+Say thank you:thanks,polite,please
+Take off your shoes:shoes,floor,dirty
+You'll understand one day:older,kids,understand
+Are you even listening?:listen,ears,hear
+That's for guests:visitors,guests,special
+Turn that music down:loud,music,volume
+Did you greet everyone?:hello,greet,visitors
+It's just a little sting:injection,sore,plaster
+I gave birth to you:born,baby,pregnant
+You're not leaving dressed like that:clothes,short,outfit
+`.trim().split('\n').map(l=>{const i=l.lastIndexOf(':');return [l.slice(0,i),l.slice(i+1).split(',')]}));
+// Words close enough that one player can get a different one and not notice. / splits words, a line is a group.
+const COUSINS=`
+Braai/Shisa nyama
+Bunny chow/Kota/Gatsby
+Magwinya/Vetkoek/Koeksister/Doughnut
+Taxi rank/Bus stop/Petrol station
+Vuvuzela/Hadeda
+Table Mountain/Drakensberg
+Kruger Park/Zoo
+Boerewors/Biltong
+Pap/Oats/Rice
+Spaza shop/Supermarket/Tuck shop
+Chakalaka/Mrs Ball's/Tomato sauce
+Springboks/Rugby
+Car guard/Security guard
+Rooibos/Coffee
+Durban beachfront/Beach/Island
+Matric dance/Wedding venue
+Stokvel/Lotto/Bank
+Garden Route/Road trip
+Pizza/Burger/Hot chips
+Spaghetti/Noodles
+Ice cream/Milkshake
+Watermelon/Mango/Pineapple
+Banana/Grapes
+Pancakes/Toast/Cereal
+Garlic bread/Cheese
+Curry/Chilli
+Salad/Avocado
+Honey/Peanut butter
+Chocolate/Marshmallow/Birthday cake
+Hospital/Dentist's chair/Waiting room
+Prison/Police station/Courtroom
+Cinema/Nightclub
+Gym/Stadium
+Church/Graveyard
+Library/Museum
+Hotel/Campsite
+Desert/Space
+Rooftop/Basement
+Elevator/Stairs
+Elephant/Rhino/Hippo
+Penguin/Ostrich
+Giraffe/Zebra/Camel
+Shark/Whale/Dolphin
+Parrot/Peacock/Owl
+Snake/Crocodile
+Cat/Dog/Hamster
+Spider/Cockroach
+Bee/Mosquito/Butterfly
+Tortoise/Sloth
+Cow/Goat/Pig
+Lion/Horse
+Toilet/Bathtub
+Fridge/Microwave
+Kettle/Toaster
+Pillow/Blanket
+Bed/Couch
+Broom/Vacuum cleaner
+Remote control/Television
+Phone charger/Wi-Fi router
+Iron/Washing machine
+Doctor/Nurse
+Lawyer/Judge
+Police officer/Firefighter
+Pilot/Astronaut
+Chef/Waiter/Butcher
+Comedian/Actor/Magician
+Plumber/Mechanic/Builder
+Lifeguard/Referee
+Teacher/Babysitter
+Influencer/Photographer
+Karaoke/Dancing
+Fishing/Camping/Hiking
+Yoga/Boxing
+Surfing/Swimming
+Chess/Poker
+Bowling/Golf
+First date/Proposal
+Job interview/Driving test
+Netball/Tug of war
+Beyoncé/Rihanna
+Taylor Swift/Adele
+Lionel Messi/Cristiano Ronaldo
+Usain Bolt/Serena Williams
+Michael Jackson/Elvis Presley
+Eminem/Drake
+Tyla/Shakira
+Guitar/Piano/Drums
+Choir/National anthem
+Autograph/Selfie
+Spider-Man/Batman/Superhero
+Shrek/Toy Story/Finding Nemo
+Frozen/The Lion King
+Harry Potter/Star Wars
+Squid Game/Money Heist
+Zombie film/Horror film
+Soap opera/Reality show
+Jurassic Park/King Kong
+Homework/Exam/Report card
+Detention/Principal's office
+Assembly/Fire drill
+Maths/Calculator
+Sports day/Swimming gala
+Lunchbox/Backpack
+Crush/Love letter
+Spelling test/Cheating
+Clean your room/Close the door
+We'll see/Because I said so
+Five more minutes/Are you even listening?
+Say thank you/Did you greet everyone?
+There's food at home/Money doesn't grow on trees
+`.trim().split('\n').map(l=>l.split('/'));
 </script>
 <script>
 {
@@ -505,10 +1026,20 @@ dodge:['Twist dodge',20,'talk','You may ignore this round\'s twist.'],
 pick:['Pickpocket',30,'talk','Pick a player. Half the time you take R60. Half the time they catch you and take R30.',1],
 two:['Double vote',50,'vote','Your finger counts as two.'],
 shield:['Shield',90,'vote','If you get voted out, the vote is cancelled once. Everyone talks for 30 seconds and votes again.']};
-const TOG=[['hint','Sneaky hints','Imposters get a vague hint.'],['shop','Money and wild cards','Earn rands, buy tricks.'],['twists','Clue twists','A silly rule for giving clues each round.'],['chaos','Chaos rounds','Sometimes nobody is the imposter. Sometimes everybody is.'],['joker','The Joker','Knows the word, but wants to get voted out.',5],['det','The Detective','Can secretly check one player.',6],['miss','Secret missions','Private tasks for bonus money.'],['dares','Dares','A silly forfeit for one of the losers.']];
+// key, label, what it does, and why it can't run right now ('' = it can)
+const need=n=>()=>S.players.length<n?`needs ${n}+ players, you have ${S.players.length}`:'',money=()=>S.shop?'':'needs Money and wild cards';
+const TOG=[['hint','Sneaky hints','Imposters get a vague hint.'],['shop','Money and wild cards','Earn rands, buy tricks.'],['twists','Clue twists','A silly rule for giving clues each round.'],['joker','The Joker','Knows the word, but wants to get voted out.',need(5)],['det','The Detective','Can secretly check one player.',need(6)],['chaos','Chaos rounds','About 1 round in 7, nobody is the imposter or everybody is. There is never a Joker, Detective or cousin in a chaos round.'],['miss','Secret missions','Private tasks for a bonus.'],['dares','Dares','A silly forfeit for one of the losers.']];
+const HARD=[['ban','Banned words','Players who know the word also see 3 words nobody may say. The imposter has to guess what they are.'],['ramp','Gets stricter','Every 2 rounds the clues get shorter and the timers get tighter.'],['cousin','Cousin words','In some rounds one loyal player secretly gets a slightly different word, and is not told.',need(5)],['quiet','Silent rounds','About 1 round in 6, nobody may talk: act your clue, then argue with faces and fingers.'],['fine','Wrong-vote fines','Vote out the wrong person and everyone who fell for it pays R30.',money]];
+const ALL=[...TOG,...HARD],why=k=>ALL.find(t=>t[0]===k)[3]?.()||'',on=k=>!!S[k]&&!why(k);
+const MODES={Chilled:['hint'],Party:['hint','shop','twists','joker','det','chaos','miss','dares'],Brutal:ALL.map(t=>t[0])};
+const MODEINFO={Chilled:'Just words, hints and bluffing. Best for a first game.',Party:'Adds money, wild cards, twists, secret roles and dares.',Brutal:'Everything on, plus banned words, cousins, silent rounds and fines.'};
+const modeNow=()=>Object.keys(MODES).find(m=>ALL.every(([k])=>!!S[k]===MODES[m].includes(k)));
+const LEVELS=[null,['Warm-up','Any short clue.',20,1],['Getting strict','Three words at most.',12,.8],['Strict','One word only.',8,.6],['Savage','One word only, and never one used earlier tonight.',5,.5]];
+const level=()=>on('ramp')?LEVELS[Math.min(4,1+Math.floor((S.round-1)/2))]:null;
+const FINE=30,SLIP=20;
 const OWN='Our own',START=100;
 const newP=id=>({id,name:'',score:0,cash:START,cards:{}});
-let S={v:3,phase:'setup',next:5,players:[0,1,2,3,4].map(newP),packs:['Mzansi','Food','Places','Animals','Around home','Activities'],own:'',imps:1,hint:true,shop:true,twists:true,chaos:true,joker:true,det:true,miss:true,dares:true,twist:-1,mins:3,used:[],hi:{}};
+let S={v:4,fold:'',round:0,ban:false,ramp:false,cousin:false,quiet:false,fine:false,slip:{},tie:null,cous:-1,phase:'setup',next:5,players:[0,1,2,3,4].map(newP),packs:['Mzansi','Food','Places','Animals','Around home','Activities'],own:'',imps:1,hint:true,shop:true,twists:true,chaos:true,joker:true,det:true,miss:true,dares:true,twist:-1,mins:3,used:[],hi:{}};
 
 // One cartoon head. sly = wearing the fake nose and glasses.
 const head=(id,sly)=>{const c=COL[id%10],v=id%5,h='#2b0716';
@@ -524,7 +1055,7 @@ const head=(id,sly)=>{const c=COL[id%10],v=id%5,h='#2b0716';
  ${sly?`<g fill="none" stroke="${h}" stroke-width="5"><circle cx="45" cy="58" r="15"/><circle cx="77" cy="58" r="15"/></g><path d="M61 58q-12 22 0 23t0-23" fill="#f4907a"/><path d="M61 80q-12-5-25 10 14 4 25-3 11 7 25 3-13-15-25-10" fill="${h}"/>`
  :['<path d="M48 82q13 13 26 0" fill="none" stroke="#2b0716" stroke-width="5" stroke-linecap="round"/>','<ellipse cx="61" cy="87" rx="7" ry="8" fill="#2b0716"/>','<path d="M47 80h28q-3 16-14 16T47 80" fill="#2b0716"/>'][id%3]}`};
 const face=(id,sly)=>`<svg viewBox="0 0 120 130" aria-hidden="true">${head(id,sly)}</svg>`;
-const crowd=()=>`<svg class="crowd" viewBox="0 0 400 190" role="img" aria-label="A crowd of cartoon faces, one in a fake nose and glasses"><rect width="400" height="190" fill="#ffd23f"/><path d="M200 190L-60-20h110zM200 190L130-20h80zM200 190L300-20h130z" fill="#ffc21a"/>
+const crowd=()=>`<svg class="crowd" preserveAspectRatio="xMidYMax slice" viewBox="0 0 400 190" role="img" aria-label="A crowd of cartoon faces, one in a fake nose and glasses"><rect width="400" height="190" fill="#ffd23f"/><path d="M200 190L-60-20h110zM200 190L130-20h80zM200 190L300-20h130z" fill="#ffc21a"/>
  ${[[8,-8],[6,72],[9,152],[5,232],[7,308]].map(([i,x])=>`<g transform="translate(${x} 34) scale(.82)" opacity=".9">${head(i)}</g>`).join('')}
  ${[[1,-18],[3,60],[2,250],[0,322]].map(([i,x])=>`<g transform="translate(${x} 78) scale(.94)">${head(i)}</g>`).join('')}<g transform="translate(131 42) scale(1.16)">${head(4,true)}</g></svg>`;
 
@@ -542,58 +1073,76 @@ const chips=(act,opts,on)=>`<div class="wrap">${opts.map(([v,l])=>`<button data-
 const quit='<button class="quiet" data-a="quit">End round</button>';
 const many=()=>S.need>1;
 const pickOther=(id,ok=()=>true)=>{const a=S.players.filter(p=>p.id!==id&&ok(p.id));return a.length?a[rnd(a.length)].id:null};
-const bankLine=()=>{const n=bank(),l=n.filter(x=>!S.used.includes(x[1])).length;return `${n.length} words picked, ${l} not played yet. No repeats until they're all used.`};
+const bankLine=()=>{const n=bank(),l=n.filter(x=>!S.used.includes(x[1])).length;return `${n.length} words in play${l<n.length?`. You've played ${n.length-l}, so ${l} more before any repeat`:', and no repeats until you have played them all'}.`};
+const ownLine=()=>{const n=ownWords().length;return n?`${n} of your own word${n===1?'':'s'} added.`:'Nothing added yet.'};
+const sw=([k,l,d])=>{const y=why(k),o=on(k);return `<div class="sw${o?'':' off'}"><div><b>${l}</b><br>${y?`<b>Off:</b> ${y}.`:d}</div><button data-a="tog" data-v="${k}" aria-label="${l}" aria-pressed="${o}" ${y?'disabled':''}>${o?'On':'Off'}</button></div>`};
+const fold=(k,t,sum,body)=>`<section class="panel"><button class="fold" data-a="fold" data-v="${k}" aria-expanded="${S.fold===k}"><span><b>${t}</b><br>${sum}</span><i></i></button>${S.fold===k?body():''}</section>`;
+const prices=()=>Object.values(CARDS).map(([n,c,w,d])=>`<div class="sw"><div><b>${n}</b><br>${d}</div><b>R${c}</b></div>`).join('');
 
 const V={
-setup:()=>`${crowd()}<div><h1 tabindex="-1">Imposter</h1><p>Everyone knows the secret word except the imposter. Find the bluffer, and don't fall for the Joker.</p></div>
-<section class="panel"><h2>Who's playing?</h2>${S.players.map((p,i)=>`<div class="row">${face(p.id)}<input id="name-${p.id}" data-p="${p.id}" maxlength="16" autocomplete="off" aria-label="Name of player ${i+1}" placeholder="Player ${i+1}" value="${esc(p.name)}"><b>${S.shop?'R'+p.cash:p.score||''}</b><button data-a="drop" data-v="${p.id}" aria-label="Remove player ${i+1}" ${S.players.length<4?'disabled':''}>×</button></div>`).join('')}
+setup:()=>{const m=modeNow(),cnt=a=>a.filter(([k])=>on(k)).length,lock=ALL.filter(([k])=>S[k]&&why(k)).length;return `${crowd()}<div><h1 tabindex="-1">Imposter</h1><p>Everyone knows the secret word except the imposter.</p></div>
+<section class="panel"><h2>Who's playing?</h2><div class="ppl">${S.players.map((p,i)=>`<div class="row">${face(p.id)}<input id="name-${p.id}" data-p="${p.id}" maxlength="16" autocomplete="off" aria-label="Name of player ${i+1}" placeholder="Player ${i+1}" value="${esc(p.name)}"><button data-a="drop" data-v="${p.id}" aria-label="Remove player ${i+1}" ${S.players.length<4?'disabled':''}>×</button></div>`).join('')}</div>
 <button class="add" data-a="add" ${S.players.length>19?'disabled':''}>Add player</button>${S.players.some(p=>p.score||p.cash!==START)?'<button class="quiet dk" data-a="zero">Reset scores, money and cards</button>':''}</section>
-<section class="panel"><h2>Word packs</h2>${chips('pack',[...Object.keys(PACKS),...(ownWords().length?[OWN]:[])].map(k=>[k,k]),v=>S.packs.includes(v))}<p id="bank">${bankLine()}</p>
-<label for="own"><b>Your own pack</b><br>One word, name or inside joke per line. Add hints after a | if you like.</label>
-<textarea id="own" rows="4" placeholder="Uncle Sipho's car | It never starts | You can hear it coming">${esc(S.own)}</textarea></section>
-<section class="panel"><h2>Imposters</h2>${chips('imps',Array.from({length:maxImps()},(_,i)=>[i+1,i+1]),v=>S.imps===v)}<h2>Discussion timer</h2>${chips('mins',[[2,'2 min'],[3,'3 min'],[5,'5 min'],[0,'No timer']],v=>S.mins===v)}</section>
-<section class="panel"><h2>Extras</h2>${TOG.map(([k,l,d,min])=>`<div class="sw"><div><b>${l}</b><br>${min>S.players.length?`Needs ${min} or more players.`:d}</div><button data-a="tog" data-v="${k}" aria-label="${l}" aria-pressed="${S[k]}" ${min>S.players.length?'disabled':''}>${S[k]?'On':'Off'}</button></div>`).join('')}</section>
-<div class="foot"><button class="go" data-a="start">Deal the words</button></div>`,
+<section class="panel"><h2>How wild?</h2>${chips('mode',Object.keys(MODES).map(k=>[k,k]),v=>v===m)}<p>${m?MODEINFO[m]:'Your own mix.'}${lock?` ${lock} extra${lock===1?' is':'s are'} off until you have more players.`:''}</p></section>
+${fold('words','Words',`${(n=>n+' pack'+(n===1?'':'s'))(S.packs.filter(k=>packWords(k).length).length)}, ${bank().length} words`,()=>`${chips('pack',[...Object.keys(PACKS),...(ownWords().length?[OWN]:[])].map(k=>[k,k]),v=>S.packs.includes(v))}<p id="bank">${bankLine()}</p>
+<label for="own"><b>Add your own words</b><br>Put one on each line: a name, place or inside joke. To give the imposter a hint, type | and then the hint.</label>
+<textarea id="own" rows="4" placeholder="Lerato's laugh&#10;Uncle Sipho's car | It never starts">${esc(S.own)}</textarea><p id="ownline">${ownLine()}</p>`)}
+${fold('rules','Imposters and timer',`${S.imps} imposter${S.imps>1?'s':''}, ${S.mins?S.mins+' minutes to argue':'no timer'}`,()=>`<b>Imposters</b>${chips('imps',Array.from({length:maxImps()},(_,i)=>[i+1,i+1]),v=>S.imps===v)}<b>Discussion timer</b>${chips('mins',[[2,'2 min'],[3,'3 min'],[5,'5 min'],[0,'No timer']],v=>S.mins===v)}`)}
+${fold('extras','Extras',`${cnt(TOG)} of ${TOG.length} on`,()=>TOG.map(sw).join(''))}
+${fold('hard','Harder rounds',`${cnt(HARD)} of ${HARD.length} on`,()=>HARD.map(sw).join(''))}
+${fold('help','How to play, and what rands buy','Rules, earnings and prices',()=>`<p>Pass the phone so everyone peeks in secret. Take turns giving a clue, argue, then vote. A caught imposter gets one guess at the word to steal the win.</p>
+<h2>Earn rands</h2><p>R20 for every round you play. On top of that: group win R50 each, imposter win R100, Joker win R120, mission R40, dare R20.</p><h2>Spend them on wild cards</h2><p>Tap Secret moves after you peek.</p>${prices()}`)}
+<div class="foot"><button class="go" data-a="start" data-new="1">Deal the words</button></div>`},
 
 deal:()=>{const id=S.order[S.turn],last=S.turn===S.order.length-1;return `<div class="mid">${face(id)}<div><h1 tabindex="-1">Pass to ${esc(N(id))}</h1><p>Player ${S.turn+1} of ${S.order.length}. Nobody else look!</p></div>
 <button class="card" id="card">${COVER}</button>${S.msg?`<p role="status">${esc(S.msg)}</p>`:''}
-${S.shop||S.detId!==null?`<button id="moves" data-a="moves" aria-expanded="${!!S.open}" ${S.seen?'':'disabled'}>${S.open?'Close secret moves':'Secret moves'}</button>`:''}${S.open?moves(id):''}
+${S.shop||on('det')?`<button id="moves" data-a="moves" aria-expanded="${!!S.open}" ${S.seen?'':'disabled'}>${S.open?'Close secret moves':'Secret moves'}</button>`:''}${S.open?moves(id):''}
 <button class="go" id="next" data-a="next" ${S.seen?'':'disabled'}>${last?'Everyone has peeked':'Hide and pass on'}</button>${quit}</div>`},
 
-talk:()=>`<div class="mid"><h1 tabindex="-1">${S.revote?'Talk again, then revote':esc(N(S.first))+' goes first'}</h1>
-${S.twist>=0&&!S.revote?`<div class="panel full"><p>This round's twist</p><h2 style="font-size:32px">${TWISTS[S.twist][0]}</h2><p>${TWISTS[S.twist][1]}</p><button class="add" data-a="swap">Swap twist</button></div>`:''}
-<p>${S.revote?'A shield cancelled the vote.':S.twist>=0?'Go around the circle, one clue each.':'Go around the circle, one short clue each. Too obvious helps the imposter; too vague looks guilty.'}</p>
+clue:()=>{const l=level(),id=S.seq[S.ci],nx=S.seq[S.ci+1];return `<div class="mid">${face(id)}<div><h1 tabindex="-1">${esc(N(id))}, your clue</h1><p>${S.ci===0?'You start the round. ':''}Clue ${S.ci+1} of ${S.seq.length}.</p></div>
+${S.end?'<div class="big clock sm" id="clock" role="timer"></div><div class="bar"><i id="fill"></i></div>':''}${ruleBox()}
+<button class="go" data-a="nextclue">${nx===undefined?'Start arguing':'Next: '+esc(N(nx))}</button>${wild()}${nx===undefined?'':'<button class="quiet" data-a="skip">Skip to the argument</button>'}${quit}</div>`},
+
+talk:()=>`<div class="mid"><h1 tabindex="-1">${S.revote?'Argue again, then revote':S.silent?'Argue in silence':'Argue it out'}</h1>
+<p>${S.revote?'A shield cancelled the vote.':S.silent?'No talking and no sounds. Point, stare and pull faces.':'Who was too vague? Who was trying too hard?'}</p>
 ${S.end?'<div class="big clock" id="clock" role="timer"></div><div class="bar"><i id="fill"></i></div><button data-a="more">Add 30 seconds</button>':''}
+<p class="log">Could be in play: ${[`${S.need} imposter${many()?'s':''}`,on('joker')&&'the Joker',on('det')&&'the Detective',cousinOk()&&'a cousin word',on('chaos')&&'or pure chaos'].filter(Boolean).join(', ')}</p>
 ${wild()}<button class="go" data-a="vote">Time to vote</button>${quit}</div>`,
 
-vote:()=>`<div><h1 tabindex="-1">Who's the imposter?</h1><p>On three, everyone points. Then tap ${many()?`the ${S.need} people`:'the person'} with the most fingers. If it's a tie, argue and point again.</p></div>
-<div class="pick">${S.players.map(p=>`<button data-a="accuse" data-v="${p.id}" aria-pressed="${S.accused.includes(p.id)}">${face(p.id)}${esc(nm(p))}</button>`).join('')}</div>
-${S.chaos?`<p>Smell a chaos round? The whole group must agree.</p><div class="two"><button data-a="call" data-v="none" aria-pressed="${S.call==='none'}">Nobody is</button><button data-a="call" data-v="all" aria-pressed="${S.call==='all'}">Everybody is</button></div>`:''}${wild()}
-<div class="foot"><button class="go" data-a="lock" ${S.call||S.accused.length===S.need?'':'disabled'}>Lock it in</button></div>`,
+vote:()=>{const t=S.tie;return `<div><h1 tabindex="-1">${t?"Who's tied?":"Who's the imposter?"}</h1><p>${t?'Tap everyone with the same number of fingers.':`${on('joker')?'Careful, someone here may want your vote. ':''}On three, everyone points. Then tap ${many()?`the ${S.need} people`:'the person'} with the most fingers.`}</p></div>
+<div class="pick">${S.players.map(p=>`<button data-a="${t?'tied':'accuse'}" data-v="${p.id}" aria-pressed="${(t||S.accused).includes(p.id)}">${face(p.id)}${esc(nm(p))}</button>`).join('')}</div>
+${t?`<div class="panel"><h2>Break the tie</h2><button class="add" data-a="tieclue" ${t.length>1?'':'disabled'}>One last clue each, then point again</button><button class="add" data-a="tiefate" ${t.length>1?'':'disabled'}>Let fate pick one of them</button><button class="quiet dk" data-a="tieoff">Cancel</button></div>`
+:`<button data-a="tieon">It's a tie</button>${on('chaos')?`<p>Smell a chaos round? The whole group must agree, and a wrong call hands the imposter the win.</p><div class="two"><button data-a="call" data-v="none" aria-pressed="${S.call==='none'}">Nobody is</button><button data-a="call" data-v="all" aria-pressed="${S.call==='all'}">Everybody is</button></div>`:''}${wild()}
+<div class="foot"><button class="go" data-a="lock" ${S.call||S.accused.length===S.need?'':'disabled'}>Lock it in</button></div>`}`},
 
-guess:()=>`<div class="mid"><div class="faces">${S.imp.map(i=>face(i,true)).join('')}</div><h1 tabindex="-1">Caught! It was ${esc(names(S.imp))}</h1><p>One last chance: say the secret word out loud to steal the win.</p>
+guess:()=>`<div class="mid"><div class="faces">${S.imp.map(i=>face(i,true)).join('')}</div><h1 tabindex="-1">Caught! It was ${esc(names(S.imp))}</h1><p>Final guess: say the secret word out loud before the time runs out to steal the win.</p>${S.shown?'':'<div class="big clock" id="clock" role="timer"></div><div class="bar"><i id="fill"></i></div>'}
 ${S.shown?`<div class="panel full"><p>The word was</p><div class="big" style="font-size:40px">${esc(S.word)}</div></div><p>Did ${many()?'they':esc(N(S.imp[0]))} guess it?</p><div class="two"><button class="go" data-a="end" data-v="1">Yes</button><button class="go" data-a="end" data-v="0">No</button></div>`:'<button class="go" data-a="show">Guess made, show the word</button>'}</div>`,
 
 end:()=>{const w=S.win,m=S.imp.length>1,it=esc(names(S.imp));
  const T={crew:['The group wins!',`${it} got caught and missed the word.`],steal:[m?'The imposters win!':'The imposter wins!',`${it} got caught but stole it with the right word.`],imp:[m?'The imposters win!':'The imposter wins!',`It was ${it}, and you didn't catch them${m?' all':''}.`],joker:['The Joker wins!',`${S.jok>=0?esc(N(S.jok)):''} tricked you all. ${S.imp.length?`The real imposter${m?'s were':' was'} ${it}.`:'And nobody was the imposter. Chaos!'}`],called:['You called the chaos!',S.mode==='all'?'Every single one of you was the imposter.':'Nobody was the imposter.'],fooled:['Chaos wins!',S.mode==='all'?'Every single one of you was the imposter.':'Nobody was the imposter. You argued over nothing.']}[w];
  const show=w==='joker'?[S.jok]:S.imp.length?S.imp.slice(0,6):S.order.slice(0,3);
- const extra=[S.jok>=0&&w!=='joker'?esc(N(S.jok))+' was the Joker.':'',S.detId!==null?esc(N(S.detId))+' was the Detective.':''].join(' ');
+ const extra=[S.jok>=0&&w!=='joker'?esc(N(S.jok))+' was the Joker.':'',S.detId!==null?esc(N(S.detId))+' was the Detective.':'',S.cous>=0?`${esc(N(S.cous))} had the cousin word <b>${esc(S.cword)}</b> all along.`:'',S.mode?'Chaos rounds have no Joker or Detective.':'',fined(w)?`Wrong vote: everyone who fell for it paid R${FINE}.`:''].join(' ');
  return `<div class="mid" style="flex:none"><div class="faces">${show.map(i=>face(i,S.imp.includes(i))).join('')}</div><h1 tabindex="-1">${T[0]}</h1><p>${T[1]} The word was <b>${esc(S.word)}</b>.${S.hint&&S.imp.length&&S.mode!=='all'?` The hint: "${esc(S.hs[S.h0])}".`:''} ${extra}</p></div>
+${S.banned.length?`<section class="panel"><h2>Who said a banned word?</h2><p>They were ${esc(S.banned.join(', '))}.${S.cous>=0?` ${esc(N(S.cous))}'s were ${esc(BANNED[S.cword].join(', '))}.`:''}${S.shop?` Tap anyone who slipped: they pay R${SLIP}.`:' Anyone who slipped does a dare.'}</p>${S.shop?chips('slipped',S.players.map(p=>[p.id,esc(nm(p))]),v=>S.slip[v]!==undefined):''}</section>`:''}
 ${S.mis.length?`<section class="panel"><h2>Secret missions</h2>${S.mis.map((x,i)=>`<div><b>${esc(N(x.id))}:</b> ${esc(fill(x))}${x.done===undefined?`<div class="two" style="margin-top:8px"><button class="add" data-a="mis" data-v="${i}" data-ok="1">Did it</button><button class="add" data-a="mis" data-v="${i}">Failed</button></div>`:`<br>${x.done?'Done'+(S.shop?', +R40':', +1 point'):'Failed'}`}</div>`).join('')}</section>`:''}
 ${S.dare?`<section class="panel"><h2>Dare for ${esc(N(S.dare.id))}</h2><p>${DARES[S.dare.t]}</p>${S.dare.done===undefined?`<div class="two"><button class="add" data-a="dare" data-ok="1">Did it${S.shop?', +R20':''}</button><button class="add" data-a="dare">Chickened out</button></div><button class="quiet dk" data-a="dareswap">Different dare</button>`:`<p><b>${S.dare.done?'Respect.':'Chicken.'}</b></p>`}</section>`:''}
-<section class="panel"><h2>Scores</h2><ol>${[...S.players].sort((a,b)=>b.score-a.score||b.cash-a.cash).map(p=>`<li>${face(p.id,S.imp.includes(p.id))}<span>${esc(nm(p))}${S.shop&&S.gain[p.id]?`<br><small>+R${S.gain[p.id]} this round</small>`:''}</span><b>${p.score} pt${p.score===1?'':'s'}${S.shop?`<br><small>R${p.cash}</small>`:''}</b></li>`).join('')}</ol></section>
+<section class="panel"><h2>Scores</h2><ol>${[...S.players].sort((a,b)=>b.score-a.score||b.cash-a.cash).map(p=>`<li>${face(p.id,S.imp.includes(p.id))}<span>${esc(nm(p))}${S.shop&&S.gain[p.id]?`<br><small>${S.gain[p.id]<0?'−':'+'}R${Math.abs(S.gain[p.id])} this round</small>`:''}</span><b>${p.score} pt${p.score===1?'':'s'}${S.shop?`<br><small>R${p.cash}</small>`:''}</b></li>`).join('')}</ol>${S.shop?'<p>Spend your rands on wild cards: tap Secret moves after your next peek.</p>':''}</section>
 <button class="go" data-a="start">Play again</button><button data-a="setup">Change players or words</button>`}};
 
+const cousinOk=()=>on('cousin')&&S.order.length-S.need-(on('joker')?1:0)-(on('det')?1:0)>2;
+// The rules for this round's clues, shown on every clue turn
+const ruleBox=()=>{const l=level(),t=S.twist>=0?TWISTS[S.twist]:null;if(!l&&!t&&!S.silent&&!S.banned.length)return '<p>One short clue. Too obvious helps the imposter; too vague looks guilty.</p>';
+ return `<div class="panel full">${S.silent?'<h2>Silent round</h2><p>Nobody talks until the vote is locked. Act out your clue.</p>':''}${t?`<h2>${t[0]}</h2><p>${t[1]}</p>${S.ci===0?'<button class="add" data-a="swap">Swap twist</button>':''}`:''}${l&&!S.silent?`<p><b>Round ${S.round}, ${l[0].toLowerCase()}:</b> ${l[1]}${t?' If that clashes with the twist, the twist wins.':''}</p>`:''}${S.banned.length&&!S.silent?'<p><b>Banned words are on.</b> Say one and you pay for it later.</p>':''}</div>`};
 const COVER='<span class="big">Hold to peek</span><span>Let go to hide it</span>';
 const fill=x=>MISSIONS[x.t].replace('{p}',x.p===null?'someone':N(x.p));
 // The private panel on your own turn. Everyone has it, so opening it gives nothing away.
 const moves=id=>{const p=P(id);return `<div class="panel full left">${id===S.detId?(S.checked===null?`<h2>Detective: check one player</h2><div class="wrap">${S.order.filter(i=>i!==id).map(i=>`<button data-a="check" data-v="${i}">${esc(N(i))}</button>`).join('')}</div>`:'<p>Check done. Hold the card to see the answer.</p>'):''}
-${S.shop?`<h2>You have R${p.cash}</h2>${Object.entries(CARDS).map(([k,[n,c,w,d]])=>{const u=w==='secret'&&(S.sec[id]||[]).includes(k),own=p.cards[k]||0;return `<div class="sw"><div><b>${n}</b>${own?` (you have ${own})`:''}<br>${d}</div><button data-a="buy" data-v="${k}" aria-label="Buy ${n} for R${c}" ${u||p.cash<c?'disabled':''}>${u?'Used':'R'+c}</button></div>`}).join('')}<p>The first three work right away. Keep the others and play them out loud later.</p>`:id===S.detId?'':'<p>Nothing for you here this round. Act normal.</p>'}</div>`};
+${S.shop?`<h2>You have R${p.cash}</h2>${Object.entries(CARDS).map(([k,[n,c,w,d]])=>{const hd=k==='peek'?'<p><b>Use now, in secret</b></p>':k==='freeze'?'<p><b>Keep, and play out loud later</b></p>':'';const u=w==='secret'&&(S.sec[id]||[]).includes(k),own=p.cards[k]||0;return hd+`<div class="sw"><div><b>${n}</b>${own?` (you have ${own})`:''}<br>${d}</div><button data-a="buy" data-v="${k}" aria-label="Buy ${n} for R${c}" ${u||p.cash<c?'disabled':''}>${u?'Used':'R'+c}</button></div>`}).join('')}`:id===S.detId?'':'<p>Nothing for you here this round. Act normal.</p>'}</div>`};
 // Out-loud cards. You pick your own name first, so nobody sees who holds what.
 const wild=()=>{if(!S.shop)return '';const log=S.log.map(l=>`<p class="log">${esc(l)}</p>`).join('')+'<p class="log" id="freeze" hidden></p>',y=S.play;
  if(!y)return log+'<button data-a="play">Play a wild card</button>';
  let h;if(y.k)h=`<h2>${CARDS[y.k][0]}: on who?</h2><div class="wrap">${S.order.filter(i=>i!==y.id).map(i=>`<button data-a="target" data-v="${i}">${esc(N(i))}</button>`).join('')}</div>`;
- else if(y.id!==undefined){const c=Object.entries(P(y.id).cards).filter(([k,n])=>n>0&&CARDS[k]&&CARDS[k][2]===S.phase&&!(k==='dodge'&&S.twist<0)&&!(k==='shield'&&S.shields.includes(y.id)));
+ else if(y.id!==undefined){const c=Object.entries(P(y.id).cards).filter(([k,n])=>n>0&&CARDS[k]&&CARDS[k][2]===(S.phase==='vote'?'vote':'talk')&&!(k==='dodge'&&S.twist<0)&&!(k==='shield'&&S.shields.includes(y.id)));
   h=`<h2>${esc(N(y.id))}'s cards</h2>${c.length?c.map(([k,n])=>`<div class="sw"><div><b>${CARDS[k][0]}</b> (${n})<br>${CARDS[k][3]}</div><button data-a="card" data-v="${k}" aria-label="Play ${CARDS[k][0]}">Play</button></div>`).join(''):`<p>No cards to play ${S.phase==='vote'?'during the vote':'right now'}. Buy some on your next secret turn.</p>`}`}
  else h=`<h2>Who's playing a card?</h2><div class="wrap">${S.order.map(i=>`<button data-a="who" data-v="${i}">${esc(N(i))}</button>`).join('')}</div>`;
  return log+`<div class="panel full left">${h}<button class="quiet dk" data-a="unplay">Cancel</button></div>`};
@@ -604,17 +1153,25 @@ let buzzed=false;
 const buzz=()=>{try{navigator.vibrate?.([300,120,300])}catch(e){}};
 const tick=()=>{const f=document.getElementById('freeze');if(f){const l=S.ice?Math.ceil((S.ice.until-Date.now())/1000):0;f.hidden=l<=0;if(l>0)f.textContent=`${N(S.ice.id)} is frozen for ${l} more second${l===1?'':'s'}`}
  const c=document.getElementById('clock');if(!c)return;const l=Math.max(0,Math.ceil((S.end-Date.now())/1000));
- c.textContent=l?Math.floor(l/60)+':'+String(l%60).padStart(2,'0'):"Time's up";c.style.fontSize=l?'':'52px';
+ c.textContent=l?Math.floor(l/60)+':'+String(l%60).padStart(2,'0'):S.phase==='clue'?'Too slow!':"Time's up";c.style.fontSize=l?'':'52px';
  document.getElementById('fill').style.width=Math.min(100,l/S.total*100)+'%';
  if(!l&&!buzzed){buzzed=true;buzz()}};
 setInterval(tick,250);
 
 // Money: R20 each for playing, then R50 group win, R100 imposter win, R120 Joker win
+// Only a wrong vote is fined, and never the Joker or the imposters
+const fined=w=>on('fine')&&(w==='imp'||w==='joker'||(w==='fooled'&&S.mode==='none'));
 const win=w=>{S.win=w;S.gain={};const lose=[];
  S.players.forEach(p=>{const i=S.imp.includes(p.id),j=p.id===S.jok;let pt=0,r=20;
   if(w==='joker'){if(j){pt=3;r+=120}}else if(w==='crew'){if(!i){pt=1;r+=50}}else if(w==='called'){pt=1;r+=50}else if(w!=='fooled'&&i){pt=2;r+=100}
-  if(!pt)lose.push(p.id);if((S.sec[p.id]||[]).includes('cash'))r*=2;p.score+=pt;if(S.shop){p.cash+=r;S.gain[p.id]=r}});
- S.dare=S.dares&&lose.length?{id:lose[rnd(lose.length)],t:rnd(DARES.length)}:null;go('end')};
+  if(!pt)lose.push(p.id);if((S.sec[p.id]||[]).includes('cash'))r*=2;p.score+=pt;if(S.shop){const was=p.cash;p.cash+=r;if(fined(w)&&!i&&!j)p.cash=Math.max(0,p.cash-FINE);S.gain[p.id]=p.cash-was}});
+ S.dare=on('dares')&&lose.length?{id:lose[rnd(lose.length)],t:rnd(DARES.length)}:null;go('end')};
+const newTwist=()=>{S.twist=(S.twist+1+rnd(TWISTS.length-1))%TWISTS.length};
+const tw=n=>S.twist>=0&&TWISTS[S.twist][0]===n;
+const setSeq=()=>{const i=S.order.indexOf(S.first);let q=[...S.order.slice(i),...S.order.slice(0,i)];if(tw('Backwards'))q=q.reverse();if(tw('Double trouble'))q=[...q,...q];S.seq=q;S.ci=0;clueClock()};
+const clock=n=>{S.total=n;S.end=n?Date.now()+n*1000:0;buzzed=false};
+const clueClock=()=>clock(tw('Speed round')?3:level()?.[2]||0);
+const argue=()=>{clock(Math.round(S.mins*60*(level()?.[3]||1)));go('talk')};
 const spend=(id,k)=>{P(id).cards[k]--};
 const act=(id,k,to)=>{const a=N(id);spend(id,k);let m;
  if(k==='freeze'){S.ice={id:to,until:Date.now()+30000};m=`${a} froze ${N(to)}. Not a word!`}
@@ -630,32 +1187,38 @@ add(){const id=S.next++;S.players.push(newP(id));draw();document.getElementById(
 drop(v){if(S.players.length<4)return;S.players=S.players.filter(p=>p.id!==+v);S.imps=Math.min(S.imps,maxImps());draw()},
 zero(){S.players.forEach(p=>{p.score=0;p.cash=START;p.cards={}});draw()},
 pack(v){if(!S.packs.includes(v))S.packs.push(v);else{const l=S.packs.filter(x=>x!==v);if(l.some(k=>packWords(k).length))S.packs=l}draw()},
-imps(v){S.imps=+v;draw()},mins(v){S.mins=+v;draw()},tog(v){S[v]=!S[v];draw()},
-swap(){S.twist=(S.twist+1+rnd(TWISTS.length-1))%TWISTS.length;draw()},
-start(){S.packs=S.packs.filter(k=>packWords(k).length);if(!S.packs.length)S.packs=['Mzansi'];
+imps(v){S.imps=+v;draw()},mins(v){S.mins=+v;draw()},tog(v){if(!why(v))S[v]=!S[v];draw()},fold(v){S.fold=S.fold===v?'':v;draw();app.querySelector(`[data-a=fold][data-v=${v}]`).scrollIntoView({block:'nearest'})},mode(m){ALL.forEach(([k])=>S[k]=MODES[m].includes(k));draw()},
+swap(){newTwist();setSeq();draw(true)},
+start(v,b){S.round=b.dataset.new?1:S.round+1;S.packs=S.packs.filter(k=>packWords(k).length);if(!S.packs.length)S.packs=['Mzansi'];
  const all=bank();let pool=all.filter(x=>!S.used.includes(x[1]));
  if(!pool.length){const w=all.map(x=>x[1]);S.used=S.used.filter(x=>!w.includes(x));pool=all}
  // A typed-in pack is small, so give it a one in four chance while it still has new words
  const mine=pool.filter(x=>x[0]===OWN);if(mine.length&&rnd(4)===0)pool=mine;
- [S.pack,S.word,S.hs]=pool[rnd(pool.length)];S.used.push(S.word);
+ [S.pack,S.word,S.hs]=pool[rnd(pool.length)];S.used.push(S.word);S.banned=on('ban')&&BANNED[S.word]||[];
+ // Never hand the imposter a hint that is itself banned
+ {const ok=S.hs.filter(h=>!S.banned.some(b=>h.toLowerCase().split(/[^\p{L}]+/u).includes(b.toLowerCase())));if(ok.length)S.hs=ok}
  S.h0=S.hi[S.word]===undefined?rnd(S.hs.length):(S.hi[S.word]+1)%S.hs.length;S.hi[S.word]=S.h0;
  S.need=S.imps;S.order=S.players.map(p=>p.id);const n=S.order.length,m=shuffle(S.order);
- S.mode=S.chaos&&Math.random()<.14?(rnd(2)?'all':'none'):'';
+ S.mode=on('chaos')&&Math.random()<.14?(rnd(2)?'all':'none'):'';
  S.imp=S.mode==='all'?m:S.mode==='none'?[]:m.slice(0,S.imps);
- const free=m.slice(S.imps);S.jok=S.joker&&n>4&&S.mode!=='all'?free[0]:-1;S.detId=S.det&&n>5&&S.mode!=='all'?free[1]:null;S.checked=null;
- const q=shuffle(MISSIONS.map((_,i)=>i));S.mis=S.miss?shuffle(S.order).slice(0,Math.max(1,Math.round(n/3))).map((id,i)=>({id,t:q[i],p:pickOther(id)})):[];
- S.twist=S.twists?(S.twist+1+rnd(TWISTS.length-1))%TWISTS.length:-1;S.first=S.order[rnd(n)];
- Object.assign(S,{turn:0,seen:false,shown:false,open:false,msg:'',accused:[],call:'',end:0,sec:{},notes:{},log:[],shields:[],ice:null,play:null,revote:false});go('deal')},
+ const free=m.slice(S.imps);S.jok=on('joker')&&!S.mode?free[0]:-1;S.detId=on('det')&&!S.mode?free[1]:null;
+ const kin=(COUSINS.find(g=>g.includes(S.word))||[]).filter(x=>x!==S.word);S.cous=-1;S.cword=S.chint='';
+ if(cousinOk()&&!S.mode&&kin.length&&rnd(10)<7){S.cous=free[2];S.cword=kin[rnd(kin.length)];const h=Object.values(PACKS).flat().find(x=>x[0]===S.cword)[1];S.chint=h[rnd(h.length)]}
+ S.silent=on('quiet')&&rnd(6)===0;S.checked=null;
+ const q=shuffle(MISSIONS.map((_,i)=>i));S.mis=on('miss')?shuffle(S.order).slice(0,Math.max(1,Math.round(n/3))).map((id,i)=>({id,t:q[i],p:pickOther(id)})):[];
+ if(on('twists')&&!S.silent)newTwist();else S.twist=-1;S.first=S.order[rnd(n)];
+ Object.assign(S,{turn:0,seen:false,shown:false,open:false,msg:'',accused:[],call:'',end:0,sec:{},notes:{},log:[],shields:[],ice:null,slip:{},tie:null,play:null,revote:false});go('deal')},
 moves(){S.open=!S.open;draw()},
 check(v){S.checked=+v;note(S.detId,`${N(+v)} is ${S.imp.includes(+v)?'AN IMPOSTER':'not an imposter'}.`);S.msg='Done. Hold the card again to see it.';draw()},
 buy(k){const id=S.order[S.turn],p=P(id),[n,c,w]=CARDS[k];if(p.cash<c||(w==='secret'&&(S.sec[id]||[]).includes(k)))return;p.cash-=c;
  if(w==='secret'){(S.sec[id]??=[]).push(k);const im=S.imp.indexOf(id);
   if(k==='peek')note(id,im>=0?`Peek: the word starts with "${S.word[0].toUpperCase()}".`:`Peek: ${N(pickOther(id,i=>!S.imp.includes(i)))} is not the imposter.`);
-  if(k==='clue')note(id,im<0?`Hint for the word: ${S.hs[S.h0]}`:S.hs.length<2&&S.hint?`Extra hint: the word has ${[...S.word.replace(/[^\p{L}\p{N}]/gu,'')].length} letters.`:`Extra hint: ${S.hs[(S.h0+im+(S.hint?1:0))%S.hs.length]}`);
+  if(k==='clue')note(id,im<0?`Hint for the word: ${id===S.cous?S.chint:S.hs[S.h0]}`:S.hs.length<2&&S.hint?`Extra hint: the word has ${[...S.word.replace(/[^\p{L}\p{N}]/gu,'')].length} letters.`:`Extra hint: ${S.hs[(S.h0+im+(S.hint?1:0))%S.hs.length]}`);
   if(k==='cash')note(id,'Double money is on.');S.msg='Done. Hold the card again to see it.'}
  else{p.cards[k]=(p.cards[k]||0)+1;S.msg='Card bought. Keep it quiet.'}draw()},
 next(){if(!S.seen)return;S.seen=false;S.open=false;S.msg='';if(++S.turn<S.order.length)return draw(true);
- S.total=S.mins*60;S.end=S.mins?Date.now()+S.total*1000:0;buzzed=false;go('talk')},
+ setSeq();go('clue')},
+nextclue(){if(++S.ci<S.seq.length){clueClock();S.play=null;draw(true)}else argue()},skip(){argue()},
 more(){S.end=Math.max(S.end,Date.now())+30000;S.total=Math.max(S.total,(S.end-Date.now())/1000);buzzed=false;tick();save()},
 play(){S.play={};draw()},unplay(){S.play=null;draw()},who(v){S.play={id:+v};draw()},
 card(k){if(!(P(S.play.id).cards[k]>0))return;if(CARDS[k][4]){S.play.k=k;draw()}else act(S.play.id,k)},
@@ -665,9 +1228,13 @@ accuse(v){v=+v;S.call='';S.accused=S.accused.includes(v)?S.accused.filter(x=>x!=
 call(v){S.call=S.call===v?'':v;S.accused=[];draw()},
 lock(){if(S.call)return win(S.mode?(S.call===S.mode?'called':'fooled'):'imp');
  const sh=S.accused.find(i=>S.shields.includes(i));
- if(sh!==undefined){S.shields=S.shields.filter(i=>i!==sh);S.log=[...S.log,`${N(sh)}'s shield broke the vote. It's gone now.`].slice(-5);S.accused=[];S.revote=true;S.total=30;S.end=Date.now()+30000;buzzed=false;return go('talk')}
+ if(sh!==undefined){S.shields=S.shields.filter(i=>i!==sh);S.log=[...S.log,`${N(sh)}'s shield broke the vote. It's gone now.`].slice(-5);S.accused=[];S.revote=true;clock(30);return go('talk')}
  if(S.accused.includes(S.jok))return win('joker');if(S.mode)return win('fooled');
- S.accused.every(i=>S.imp.includes(i))?go('guess'):win('imp')},
+ if(S.accused.every(i=>S.imp.includes(i))){clock(20);go('guess')}else win('imp')},
+tieon(){S.tie=[];S.call='';S.play=null;draw(true)},tieoff(){S.tie=null;draw(true)},tied(v){v=+v;S.tie=S.tie.includes(v)?S.tie.filter(x=>x!==v):[...S.tie,v];draw()},
+tieclue(){S.log=[...S.log,`Tie! One more clue each from ${names(S.tie)}, then point again.`].slice(-5);S.accused=[];S.tie=null;draw(true)},
+tiefate(){const x=S.tie[rnd(S.tie.length)];S.accused=[...S.accused.filter(i=>!S.tie.includes(i)),x].slice(-S.need);S.log=[...S.log,`Fate picked ${N(x)}.`].slice(-5);S.tie=null;draw(true)},
+slipped(v){v=+v;if(S.slip[v]!==undefined){P(v).cash+=S.slip[v];S.gain[v]+=S.slip[v];delete S.slip[v]}else{const f=Math.min(SLIP,P(v).cash);P(v).cash-=f;S.gain[v]-=f;S.slip[v]=f}draw()},
 show(){S.shown=true;draw()},end(v){win(v==='1'?'steal':'crew')},setup(){go('setup')},
 mis(v,b){const x=S.mis[v];if(x.done!==undefined)return;x.done=b.dataset.ok?1:0;if(x.done){const p=P(x.id);if(S.shop){p.cash+=40;S.gain[x.id]+=40}else p.score++}draw()},
 dare(v,b){if(S.dare.done!==undefined)return;S.dare.done=b.dataset.ok?1:0;if(S.dare.done&&S.shop){P(S.dare.id).cash+=20;S.gain[S.dare.id]+=20}draw()},
@@ -678,15 +1245,15 @@ const note=(id,t)=>(S.notes[id]??=[]).push(t);
 app.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;const {a,v}=b.dataset;A[a](v,b);
  if(v!==undefined&&!document.activeElement?.closest('#app'))app.querySelector(`[data-a="${a}"][data-v="${CSS.escape(v)}"]`)?.focus({preventScroll:true})});
 app.addEventListener('input',e=>{const p=e.target.dataset.p;if(p!==undefined){P(+p).name=e.target.value;save()}
- if(e.target.id==='own'){const had=ownWords().length;S.own=e.target.value;if(!had&&ownWords().length&&!S.packs.includes(OWN))S.packs.push(OWN);document.getElementById('bank').textContent=bankLine();save()}});
+ if(e.target.id==='own'){const had=ownWords().length;S.own=e.target.value;if(!had&&ownWords().length&&!S.packs.includes(OWN))S.packs.push(OWN);document.getElementById('bank').textContent=bankLine();document.getElementById('ownline').textContent=ownLine();save()}});
 app.addEventListener('change',e=>{if(e.target.id==='own')setTimeout(()=>{if(S.phase==='setup'&&!/INPUT|TEXTAREA/.test(document.activeElement?.tagName))draw()},250)});
 app.addEventListener('keydown',e=>{if(e.target.dataset.p!==undefined&&e.key==='Enter'){const f=[...app.querySelectorAll('[data-p]')],n=f[f.indexOf(e.target)+1];n?n.focus():e.target.blur()}});
 
 // Peek: the word is only in the page while the card is held.
 const secret=()=>{const id=S.order[S.turn],im=S.imp.indexOf(id),x=S.mis.find(x=>x.id===id);
  return (im>=0?`<span>${many()?'You are an':'You are the'}</span><span class="big">Imposter</span><span>${S.hint?'Hint: '+esc(S.hs[(S.h0+im)%S.hs.length]):'Blend in and bluff'}</span>`
- :`<span>The secret word is</span><span class="big">${esc(S.word)}</span><span>${id===S.jok?"You're the Joker. Act guilty and get voted out!":id===S.detId?"You're the Detective. Open Secret moves to check one player.":"Don't say it out loud"}</span>`)
- +(x?`<span class="mi">Secret mission: ${esc(fill(x))}</span>`:'')+(S.notes[id]||[]).map(t=>`<span class="mi">${esc(t)}</span>`).join('')};
+ :`<span>The secret word is</span><span class="big">${esc(id===S.cous?S.cword:S.word)}</span><span>${id===S.jok?"You're the Joker. Act guilty and get voted out!":id===S.detId?"You're the Detective. Open Secret moves to check one player.":"Don't say it out loud"}</span>`)
+ +(S.banned.length?`<span class="mi">${im>=0?'There are banned words this round, and you can\'t see them. Careful.':`Banned: ${esc((id===S.cous?BANNED[S.cword]:S.banned).join(', '))}`}</span>`:'')+(x?`<span class="mi">Secret mission: ${esc(fill(x))}</span>`:'')+(S.notes[id]||[]).map(t=>`<span class="mi">${esc(t)}</span>`).join('')};
 let held=false;
 const peek=on=>{const c=document.getElementById('card');if(on===held)return;held=on;if(!c)return;
  if(on){c.innerHTML=secret();S.seen=true;save()}
@@ -699,8 +1266,8 @@ app.addEventListener('keydown',e=>{if(e.target.id==='card'&&(e.key===' '||e.key=
 addEventListener('keyup',()=>peek(false));
 
 const boot=d=>{let o=d&&d.phase?d:null;if(!o)try{o=JSON.parse(localStorage.getItem(KEY))}catch(e){}
- if(o&&V[o.phase]&&Array.isArray(o.players)&&o.players.length>2){const old=o.v!==3;S={...S,...o,v:3};
-  S.players=S.players.map(p=>({...newP(p.id),...p}));if(old){S.phase='setup';S.packs=[...new Set([...S.packs,'Around home','Activities'])]}}draw()};
+ if(o&&V[o.phase]&&Array.isArray(o.players)&&o.players.length>2){const v=o.v||2,old=v<4;S={...S,...o,v:4};
+  S.players=S.players.map(p=>({...newP(p.id),...p}));if(old)S.phase='setup';if(v<3){S.packs=[...new Set([...S.packs,'Around home','Activities'])]}}draw()};
 const hot=window.claude?.hot;hot?.snapshot?.(()=>S);
 hot?.ready?hot.ready(boot):boot(hot?.data);
 }
