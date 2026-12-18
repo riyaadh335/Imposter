@@ -1,0 +1,710 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Imposter party game</title>
+<meta name="description" content="A pass-the-phone party word game for 3 to 20 players.">
+<meta name="theme-color" content="#d4165a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Imposter">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@600;800&display=swap">
+<style>
+:root{color-scheme:light;--bg:#d4165a;--deep:#a30c44;--ink:#2b0716;--pale:#ffe6ee;--sun:#ffd23f}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:#fff;font:600 17px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,.big{font-family:"Lilita One",Nunito,sans-serif;font-weight:400;line-height:1.05;margin:0;text-wrap:balance;overflow-wrap:anywhere}
+h1{font-size:clamp(38px,11vw,52px)}h1:focus{outline:0}h2{font-size:24px}p{margin:0}
+button,input{font:inherit;color:inherit}
+button{min-height:48px;border:0;border-radius:14px;padding:10px 18px;background:var(--deep);color:#fff;font-weight:800;cursor:pointer;touch-action:manipulation}
+button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.go{background:var(--sun);color:var(--ink);font:400 23px/1.2 "Lilita One",Nunito,sans-serif;min-height:62px;width:100%;box-shadow:0 5px 0 #b98a00}
+.go:active{transform:translateY(3px);box-shadow:0 2px 0 #b98a00}
+.quiet{background:none;text-decoration:underline;text-underline-offset:4px}
+main{max-width:560px;min-height:100%;margin:auto;padding:24px 18px 28px;display:flex;flex-direction:column;gap:20px}
+svg{display:block;max-width:100%}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+.crowd{display:block;width:calc(100% + 36px);max-width:none;margin:0 -18px}
+.panel{background:var(--pale);color:var(--ink);border-radius:22px;padding:18px;display:grid;gap:12px}
+.panel :focus-visible{outline-color:var(--deep)}
+.row{display:grid;grid-template-columns:44px minmax(0,1fr) auto 44px;gap:8px;align-items:center}
+.row input{width:100%;min-height:46px;border:2px solid #e9b4c6;border-radius:12px;background:#fff;padding:6px 12px;font-size:17px}
+.row b{min-width:22px;text-align:right}
+.row button{min-height:44px;padding:0;background:none;color:var(--deep);font-size:26px;line-height:1}
+.wrap{display:flex;flex-wrap:wrap;gap:8px}
+.wrap button{background:#fff;color:var(--ink);min-height:46px;padding:8px 14px;box-shadow:inset 0 0 0 2px #e9b4c6}
+.wrap button[aria-pressed=true]{background:var(--deep);color:#fff;box-shadow:none}
+.add{background:#fff;color:var(--deep);box-shadow:inset 0 0 0 2px var(--deep)}
+.foot{position:sticky;bottom:0;margin:0 -18px -28px;padding:12px 18px 20px;background:var(--bg)}
+.mid{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:16px}
+.mid>svg{width:min(52vw,210px)}
+.card{width:100%;min-height:210px;border-radius:24px;background:var(--pale);color:var(--ink);padding:22px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;
+ user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:none;box-shadow:0 7px 0 var(--deep)}
+.card .big{font-size:clamp(32px,10vw,46px)}
+.card *{pointer-events:none}
+.clock{font-size:clamp(76px,25vw,124px);font-variant-numeric:tabular-nums;color:#fff}
+.bar{width:100%;height:14px;border-radius:9px;background:var(--deep);overflow:hidden}.bar i{display:block;height:100%;background:var(--sun)}
+.pick{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:10px}
+.pick button{background:var(--pale);color:var(--ink);display:grid;justify-items:center;gap:4px;padding:12px 8px;overflow-wrap:anywhere}
+.pick svg{width:72px}.pick button[aria-pressed=true]{background:var(--sun);box-shadow:0 0 0 4px #fff}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%}
+.faces{display:flex;justify-content:center;flex-wrap:wrap;gap:10px}.faces svg{width:min(38vw,150px)}
+textarea{font:inherit;color:inherit;width:100%;border:2px solid #e9b4c6;border-radius:12px;background:#fff;padding:10px 12px;resize:vertical}
+.row{grid-template-columns:44px minmax(0,1fr) auto 36px}.dk{color:var(--deep)}.full{width:100%}.left{text-align:left}small{font-size:14px}
+.sw{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;padding-top:12px;border-top:2px solid #f5c9d7;line-height:1.35;font-size:16px}
+.sw button{min-width:68px;padding:8px 12px;background:#fff;color:var(--ink);box-shadow:inset 0 0 0 2px var(--deep)}.sw button[aria-pressed=true],.sw [data-a=card]{background:var(--deep);color:#fff}
+.two [data-a=call][aria-pressed=true]{background:var(--sun);color:var(--ink)}
+.log{width:100%;background:var(--deep);border-radius:12px;padding:8px 14px;text-align:center}.card{min-height:250px}.mi{background:#fff;border-radius:12px;padding:8px 12px;width:100%;line-height:1.35}li b{text-align:right;line-height:1.2}
+ol{list-style:none;margin:0;padding:0;display:grid;gap:6px}li{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:10px;align-items:center;overflow-wrap:anywhere}li b{font-size:20px}
+main{padding-top:calc(24px + env(safe-area-inset-top,0px))}.foot{padding-bottom:calc(20px + env(safe-area-inset-bottom,0px))}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<script>
+// word|hint|hint|hint. Hints are true of the word but vague enough to fit other things.
+const PACKS=Object.fromEntries(Object.entries({
+'Mzansi':`
+Braai|One person always takes charge|It never starts on time|Your clothes will remember it
+Bunny chow|You'll need a serviette|The name is misleading|Finish the container too
+Load shedding|Everyone checks their phone for it|It ruins dinner plans|A good excuse at work
+Taxi rank|Loud, and everyone's in a hurry|You follow the shouting|Have small change ready
+Gatsby|Better when you share it|You need two hands|Bigger than you expected
+Vuvuzela|The neighbours hate it|It had its big year|Takes good lungs
+Table Mountain|Check the weather first|In everyone's photos|Sometimes it hides
+Kruger Park|You wake up early for it|Keep your windows up|Mostly driving slowly
+Amapiano|It gets people off the couch|The neighbours know it too|It went worldwide
+Biltong|Gone before you get home|Everyone's uncle makes the best|It takes patience
+Koeksister|Your fingers will know|Wash your hands after|Twisted
+Pap|Nobody measures it properly|Keep stirring|It goes with nearly everything
+Gogo|Don't argue, you won't win|You never leave hungry|Knows everybody's business
+Robben Island|You can't just walk there|A serious visit|It might be cancelled by wind
+Spaza shop|Somebody sends you there|Open when others aren't|You know the owner
+Chakalaka|Some like it hotter than others|Comes in a tin too|It sits on the side
+Springboks|Grown men have cried over this|Everyone is suddenly an expert|Green goes with it
+Kota|A proper meal for little money|Don't wear white|Every area claims the best one
+Melktert|Aunties compete over it|Best when cold|A dusting on top
+Car guard|You check your pockets|Waves a lot|Appears when you're leaving
+Rooibos|Good before bed|Comes from one small area|Red, not green
+Durban beachfront|Busiest in December|Good for a long walk|Warm all year
+Lobola|The uncles get involved|Negotiations can take all day|Don't look too eager
+Potholes|You learn where they are|Expensive surprise|Worse after rain
+Boerewors|It comes in a coil|Smells like the weekend|Found outside hardware shops
+Matric dance|Costs more than it should|Parents take the photos|The after part is better
+Stokvel|It only works with trust|December is the big month|You must pay your share
+Hadeda|Who needs an alarm?|Louder than it needs to be|It owns your lawn
+Magwinya|Best early in the morning|Oily fingers|Fill it with anything
+Robot|Foreigners get confused by this word|It tells you what to do|Sometimes it isn't working
+Bakkie|Friends only call when they need it|Dogs love it|Handy for moving
+Gumboots|Good for mud|There's a dance too|Easy to pull off
+Sunday kos|Seven colours|Everyone comes home for it|You need a nap after
+Mopane worms|Tourists film themselves trying it|More protein than you think|Crunchy
+Big Five|People tick them off|Found on money|Nobody sees them all at once
+Vetkoek|Not a health food|Sold at every fete|Mince goes well with it
+Soweto|Famous street, famous neighbours|Huge|History was made there
+Garden Route|Take the slow way|Better with a good playlist|Stop often
+Ama2000|Always on their phones|Older people complain about them|Born at the right time
+Shisa nyama|Pick it yourself|Music and smoke|Best on a weekend
+Heritage Day|Everyone dresses up|Meat is involved|Happens in September
+Boxer braids|They take hours to do|Don't touch|Your scalp knows
+Mrs Ball's|In every fridge|Sweet and sour|Families are loyal to it
+Amagwinya queue|Worth the wait|Don't push in|It moves slowly in winter
+Cape Minstrels|Bright colours|New Year brings them out|You hear them before you see them
+Drakensberg|Pack something warm|You feel small there|Bring proper shoes
+Sho't left|A local holiday|You say it loudly|It's a direction too
+Lotto|People make big plans for it|Pick carefully|Mostly disappointment`,
+'Food':`
+Pizza|People fight over the last one|Good cold too|Round but comes in a square
+Sushi|Some people refuse to try it|Small but pricey|Tools are optional
+Popcorn|You finish it before you planned to|Noisy to make|It gets stuck in your teeth
+Pancakes|The first one never counts|Good for rainy days|All in the wrist
+Ice cream|You're racing against time|It can hurt your head|A van might bring it
+Burger|Never looks like the picture|It falls apart|You pay more for extras
+Watermelon|Heavier than you'd like|People knock on it|Summer only, really
+Boiled egg|Timing is everything|Not for the office|Peel it carefully
+Spaghetti|Not a great first date choice|Kids throw it at walls|You always make too much
+Hot chips|Someone always steals some|Vinegar or not?|Seagulls love them
+Chocolate|An easy way to say sorry|People hide it|Don't leave it in the car
+Curry|You can smell it from outside|Better the next day|How brave are you?
+Avocado|Ready today, ruined tomorrow|It costs extra|You squeeze before you buy
+Peanut butter|Some people can't go near it|Smooth or not?|Sticks to the roof
+Cereal|Acceptable at any hour|What goes first?|It goes soggy fast
+Birthday cake|There's singing first|Make a wish|Someone gets the corner
+Garlic bread|Keep your distance afterwards|It arrives before the real thing|Vampires would skip it
+Pineapple|It has started many arguments|Wears a crown|Awkward to cut
+Doughnut|Something's missing|Sugar on your face|Police jokes
+Salad|People order it to feel better|You could win friends with it, maybe|Mostly crunch
+Noodles|A student's best friend|Ready in minutes|You slurp
+Cheese|The older, the fancier|Say it and smile|Mice like it, apparently
+Banana|Comes in its own packaging|Watch your step|Goes brown quickly
+Coffee|Don't talk to me before it|A way to say let's meet|Too late in the day is a mistake
+Toast|You say it at weddings too|Burnt by accident|It lands the wrong way
+Onion|It makes people cry|It has layers|Bad for kissing
+Lemon|Your face will change|Life gives them to you|Good for cleaning too
+Chilli|You regret it later|Don't rub your eyes|A dare
+Soup|For when you're sick|A fork won't help|Blow on it
+Rice|Hard to count|It feeds billions|Good for a wet phone, people say
+Bacon|The smell wakes you up|Crispy or not?|It makes anything better
+Mango|Messy, but worth it|Stringy teeth|Big thing in the middle
+Honey|Someone else did all the work|It never goes off|Also a pet name
+Tomato sauce|Hit the bottle|Nothing, then too much|It stains
+Marshmallow|Hold it on a stick|Soft and useless|How many fit in your mouth?
+Oats|Grandparents approve|Sticks to the pot|Good start to a cold day
+Fish fingers|They aren't really that|Kids' favourite|Straight from the freezer
+Milkshake|The straw struggles|Bring a friend and two straws|Thicker is better
+Mushroom|Some can kill you|You love it or hate the texture|Grows in the dark
+Grapes|Feed them to royalty|Better when old, some say|Hard to eat just one`,
+'Places':`
+Airport|People cry here, happy and sad|Everything costs double|You arrive too early
+Beach|You bring some of it home|Holding your stomach in|Watch your stuff
+Hospital|Nobody sleeps well here|Long corridors|Bring grapes
+School|You couldn't wait to leave|Bells run your life|Same faces every day
+Cinema|Please be quiet|Snacks cost more than the ticket|Someone kicks your chair
+Gym|Packed in January|Mirrors everywhere|You pay and don't go
+Casino|You lose track of time|No clocks, no windows|The house is happy
+Wedding venue|Someone will drink too much|Aunties judge everything|Book it a year ahead
+Prison|The food gets bad reviews|You don't choose your roommate|Visiting hours only
+Zoo|Everyone stares|Don't feed them|School trips go there
+Supermarket|You leave with more than you planned|Never go hungry|The wrong queue, always
+Library|Bring it back on time|Whisper|Free, but with rules
+Hotel|People take the small things home|Someone else makes the bed|Don't touch the little fridge
+Church|Dress nicely|Aunties save seats|Busy twice a year
+Nightclub|You have to shout|Sticky floor|Someone's crying in the bathroom
+Farm|The day starts early|Mind where you step|Quiet, but never really
+Petrol station|You only stop if you must|Snacks at midnight|You check the price and sigh
+Museum|Don't touch anything|Everything is old|Exit through the shop
+Dentist's chair|You lie when they ask questions|Bright light above you|You grip the sides
+Swimming pool|No running|Someone has definitely peed|Colder than it looks
+Stadium|Half the people leave angry|Parking is a nightmare|Strangers hug you
+Elevator|Suddenly nobody talks|You stare at the numbers|Hope it doesn't stop
+Campsite|You forgot something at home|The bathroom is far|Neighbours are too close
+Hair salon|You hear everyone's business|You say you love it, then cry|Sit still
+Police station|You go there on a bad day|Lots of forms|Someone's always arguing
+Graveyard|Not a place for a picnic|Very quiet neighbours|Bring flowers
+Theme park|Queue for hours, scream for seconds|Eat afterwards, not before|Check your height
+Island|What three things would you bring?|Surrounded|Good for honeymoons
+Desert|Hot days, cold nights|You'd pay anything for a drink|Mostly nothing
+Space|No one can hear you|Very cold, very far|Billionaires want to go
+Courtroom|Choose your words carefully|Everyone stands|Wear your best suit
+Waiting room|Old magazines|Nobody makes eye contact|You arrived on time for nothing
+Car wash|Windows up|Rain comes right after|Kids love it
+Bank|Bring proof of address|The pen is on a chain|One counter open
+Rooftop|Great at sunset|Don't look down|Cats and burglars
+Basement|Horror films start here|Nobody goes there alone|Dusty
+Bus stop|Is it even coming?|Strangers share a sigh|You run and miss it`,
+'Animals':`
+Elephant|Never forgets a thing|Nobody mentions it in the room|Big family
+Penguin|Always overdressed|Terrible walker, great swimmer|Dads do their share
+Giraffe|Great view from there|Awkward when drinking|Nothing is out of reach
+Shark|A movie ruined its reputation|Never stops moving, some of them|You'd hear music first
+Chicken|Not known for bravery|Why did it, though?|Everything tastes like it
+Monkey|Watch your belongings|Cheeky|A bit like your cousin
+Snake|Also a name for a bad friend|Quiet mover|It needs no shoes
+Crocodile|Very patient|People wear it|Fake tears
+Cat|Thinks it owns the place|Always lands well|It runs the internet
+Octopus|Good at multitasking|Smart escape artist|Great at hugs, in theory
+Bat|Works the night shift|Sees things upside down|Superhero material
+Kangaroo|Never travels without a bag|Don't box it|Bouncy
+Spider|Someone else must deal with it|It builds its own home|Leave it and it vanishes
+Lion|Does less work than you think|Good hair|Sleeps most of the day
+Hippo|Looks friendlier than it is|Loves a long bath|Yawns a lot
+Parrot|Don't share secrets with it|Swears if you teach it|Goes well with a pirate
+Tortoise|No rush at all|It'll outlive you|Always at home
+Cow|Lots of chewing|Sacred to some|Stands in the road
+Dolphin|Everybody's favourite show-off|Always smiling|Smarter than it needs to be
+Frog|Kissing is not advised|Noisy after rain|It has a good tongue
+Ostrich|Fast, but not going far up|Big breakfast|Looks surprised
+Mosquito|Ruins a good night|Tiny but deadly|You hear it in the dark
+Meerkat|Always on the lookout|Never alone|Looks nosy
+Horse|Why the long face?|People bet on it|Expensive hobby
+Rhino|Protected, sadly needs it|Bad eyesight, bad temper|Built like a tank
+Goat|Eats anything|Also a compliment|Good at climbing
+Pig|Cleaner than people say|Messy rooms get compared to it|Saves your money
+Owl|Up all night|Looks wise|Can look behind itself
+Sloth|Me on a Sunday|Takes forever to arrive|Hangs around
+Zebra|Never out of fashion|You cross one in town|Black or white first?
+Camel|Built for long trips|Spits|Grumpy face
+Butterfly|It had a big makeover|You feel them when nervous|Short life, pretty one
+Cockroach|It would survive anything|Lights on, it runs|You never see just one
+Dog|Always happy to see you|Blames nobody|It ate my homework
+Peacock|All about the looks|Very loud for someone so pretty|The men dress up
+Hamster|Runs but goes nowhere|First pet, first funeral|Full cheeks
+Whale|Huge, but hard to spot|People book boats for it|It sings
+Bee|Very loyal to one lady|We'd be in trouble without it|Stay calm near it`,
+'Around home':`
+Toilet|People do their best thinking here|Bring your phone|Somebody finished it and said nothing
+Fridge|You keep checking, nothing changes|Family notice board|It hums
+Pillow|The cold side is better|It knows your secrets|Good for fights
+Toothbrush|Never share it|Twice a day, supposedly|You forget it when you travel
+Remote control|Whoever holds it has the power|Always missing|Hit it and it works
+Mirror|It never lies|Seven years|You practise speeches there
+Kettle|Guests make you use it|It complains when it's done|Busy in winter
+Washing machine|Things go missing in there|It dances sometimes|Check your pockets
+Couch|You find money in it|Where you sleep after a fight|It remembers your shape
+Umbrella|Never there when you need it|Bad luck indoors|Useless in wind
+Candle|Romantic, or an emergency|It gets shorter|Don't leave it alone
+Scissors|Walk, don't run|Beats one, loses to another|Somebody used the good ones
+Blanket|Somebody always takes more|Good for forts|Superheroes wear one at age four
+Doorbell|The dog goes mad|You pretend nobody's home|Kids press it and run
+Microwave|For people with no patience|Stop it at one second|Someone else's lunch smell
+Broom|Witches like it|Dance partner|It stands behind the door
+Phone charger|It's always borrowed|Only works at one angle|You panic without it
+Curtains|Nosy neighbours use them|The sun beats them|Hide behind them, feet show
+Alarm clock|The most hated thing here|Five more minutes|It gets hit a lot
+Ladder|Someone should hold it|Don't walk under it|Dad says he's fine
+Wi-Fi router|Turn it off and on again|Guests ask about it first|Blinking lights
+Socks|They never stay together|A disappointing gift|One always has a hole
+Soap|Don't drop it|It gets smaller and smaller|Hair on it, disgusting
+Wheelie bin|Nobody wants this job|Which day is it?|Out at night, back by evening
+Bathtub|You come out wrinkled|Singing is allowed|Good for thinking
+Stairs|You swear there was one more|Good exercise, nobody wants it|Kids slide down them
+Television|The family stares at it|It babysits|Too loud when the ads start
+Iron|It can ruin a shirt|Did I leave it on?|Heavy and hot
+Key|You pat your pockets|Under the mat|Tiny but important
+Toaster|It makes you jump|Full of crumbs|Two at a time
+Vacuum cleaner|Pets hate it|Conversations stop|It eats coins
+Bed|Hardest thing to leave|Monsters live below|Kids jump on it
+Plunger|A very bad day|You hope guests never need it|Make sure it's clean
+Tupperware|Mom counts them|The lid is missing|Lend it and lose it
+Duct tape|It fixes everything|Dad's favourite|Rips loudly
+Garden hose|Somebody's getting wet|It kinks at the wrong time|Looks like something scarier`,
+'Jobs':`
+Doctor|Terrible handwriting|Always running late|Your parents' dream for you
+Teacher|Buys their own supplies|Eyes in the back of the head|Long holidays, people say
+Pilot|You never see their face|Calm voice|Great office view
+Chef|Shouts at work|Orders pizza at home|Funny hat
+Police officer|You slow down when you see one|Comes in pairs|Likes asking questions
+Magician|Won't tell you how|Suspicious sleeves|Needs a volunteer
+Farmer|Always talks about the weather|No days off|Up before everyone
+DJ|Ignores your requests|One hand on the headphones|Sleeps all day
+Hairdresser|Knows all your secrets|Asks about your holiday|Stands all day
+Lawyer|Charges you just to talk|It depends|Good at arguing
+Plumber|You call in a panic|Sucks air through their teeth at the price|Other people's mess
+Firefighter|Every kid wants to be one|Calendar material|Rescues cats, apparently
+Astronaut|Very long commute|Nobody can pop in to visit|Years of training
+Photographer|Makes you feel awkward|One more, just one more|Always in no pictures
+Waiter|Comes when your mouth is full|Remembers everything, or nothing|Smiles for extra
+Lifeguard|Mostly just sits there|Tan lines|Whistle ready
+Judge|Everybody stands up|Never smiles at work|Has the last word
+Comedian|Not funny at home|Dies at work sometimes|Don't sit in front
+Builder|Whistles|Says two weeks, means two months|Starts early and loudly
+Referee|Wrong according to everyone|Runs but never scores|Carries cards
+Security guard|The night is very long|Sign here please|Knows everyone's routine
+Taxi driver|Makes their own rules|Hoots at everybody|Counting money while moving
+Influencer|Your aunt says it's not a job|Eats cold food|Link in bio
+Nurse|Really runs the place|Says it won't hurt|Comfortable shoes
+Spy|You wouldn't know|Good at lying|Fake name
+President|Everyone thinks they could do better|Never alone|Lots of handshakes
+Butcher|Not for vegetarians|Sharp tools|Knows the best cuts
+Cleaner|First in, last thanked|Knows what you throw away|You only notice when they're away
+Wedding planner|Smiling on the outside|Deals with mothers|Always on the phone
+Actor|Pretends for a living|Waits tables too|Cries on demand
+Mechanic|Says a word you don't know|Black fingernails|You just have to trust them
+Babysitter|Paid to watch TV|Please go to sleep|Eats your snacks
+Tour guide|Walks backwards|Holds up an umbrella|Same jokes every day
+Weather presenter|Wrong but still employed|Points at nothing|Blamed for ruined plans
+Pickpocket|Very light touch|Loves a crowd|Not on a CV`,
+'Activities':`
+Karaoke|Confidence beats talent|Somebody hogs it|You know one part only
+Fishing|The stories get bigger|Mostly waiting|Shh
+Camping|You miss your bed|Everything smells of smoke|Zip it up
+Bowling|The shoes aren't yours|Aim for the middle|Find one that fits your fingers
+Yoga|Harder than it looks|Breathe|Try not to fart
+Skydiving|No changing your mind|Your cheeks look funny|Strapped to a stranger
+Surfing|Mostly falling|Get up early for it|Wait for the right one
+Swimming|Wait after you eat|Kids sink first|Goggle marks
+Chess|Long silences|Think ahead|The lady has the power
+Boxing|You pay to get hurt|Skipping is part of it|Bells save you
+Hide and seek|Try not to laugh|Somebody gets forgotten|Same spot every time
+Moving house|Friends suddenly get busy|You own too much|Everything is in a box
+First date|You check your breath|A friend calls with an emergency|Who pays?
+Job interview|Everyone exaggerates|My weakness is perfectionism|Arrive early
+Road trip|Fight over the music|Are we there yet?|Padkos matters
+Rugby|Ears suffer|Pass it backwards|Men hugging in mud
+Golf|An excuse to leave the house|Funny trousers|A good walk, spoiled
+Shopping|Some wait outside with the bags|Just looking, thanks|It was on special
+Painting|Wear old clothes|Happy accidents|It looks nothing like it
+Hiking|"We're nearly there" is a lie|The view had better be good|Blisters
+Netball|No running with it|Feet matter|Letters on your chest
+Gardening|Bad for your knees|Dirty fingernails|You talk to them
+Sleeping|Everyone wants more|Some people talk during it|Nobody's good at it on planes
+Driving test|Many need a second try|Check your mirrors|Sweaty hands
+Dancing|Easier in the dark|Uncles do it best|Two left feet
+Skipping school|Your heart beats fast|Somebody always tells|Hide the uniform
+Selfie|Find your angle|Take forty, keep one|Long arms help
+Gossiping|Don't tell anyone, but|Check who's behind you|Aunties are professionals
+Video games|One more level|It's lag, I swear|Mom says pause it, you can't
+Poker|Your face matters|Know when to leave|Friends become enemies
+Tug of war|Pick the big guy|Burning hands|Lean back
+Babysitting cousins|Nobody asked you first|Hide your things|No pay
+Skinny dipping|Hope nobody takes your stuff|Cold surprise|A dare, usually
+Proposal|One knee|Hope the answer's right|Somebody's filming in a bush
+Queueing|Somebody knows somebody in front|Shifting your weight|Home Affairs training`,
+'Music and celebs':`
+Nelson Mandela|A very famous walk|His face is worth money|The whole world came for him
+Trevor Noah|Does all the accents|Left home and made it|Wrote about his childhood
+Tyla|Dancing went viral|Young and already winning|Something to do with water
+Black Coffee|Sounds like a morning order|Works at night|Travels with headphones
+Siya Kolisi|Lifted something heavy twice|A leader|Green suits him
+Charlize Theron|Left and became huge|Changed her look for a role|Golden night
+Miriam Makeba|A voice from far back|Clicks made her famous|Couldn't come home for years
+Beyoncé|Has a royal nickname|Fans act like bees|One name is enough
+Taylor Swift|Writes about her exes|Tickets cause chaos|Friendship bracelets
+Rihanna|Went from stage to make-up|Fans are still waiting|Good in the rain
+Michael Jackson|Walked backwards and won|One hand was special|Everyone's tried his moves
+Bob Marley|Every student had the poster|Peace and love|Good hair
+Lionel Messi|Small but unstoppable|The debate never ends|Left foot
+Cristiano Ronaldo|The celebration is copied everywhere|Loves a mirror|The other side of the debate
+Usain Bolt|Blink and you miss it|Pointed at the sky|Work was over in ten seconds
+Serena Williams|Her sister's good too|Powerful arms|White clothes in summer
+Oprah Winfrey|Everybody gets one|Gets people to cry|Great couch
+Albert Einstein|Terrible hair, great brain|Stuck his tongue out|People use his name as an insult
+Shakira|Parts of her don't lie|World Cup memories|Moves you can't copy
+Eminem|Talks very fast|Mom's spaghetti|Angry but funny
+Adele|Bring tissues|Breakup expert|Says hello
+Elvis Presley|Some say he's still around|Hips caused trouble|People dress up as him
+Drake|In his feelings|Dances a bit funny|Likes knitwear
+Cleopatra|Great eyeliner|Bad luck with snakes|Ruled somewhere hot
+Father Christmas|Works one night a year|Eats at your house|Very good at lists
+Guitar|Someone always brings it to a fire|Sore fingertips|Same three tricks
+Drums|Bad news for the neighbours|Sits at the back|You can practise on a table
+Piano|Hard to take with you|Your parents made you|Black and white
+Microphone|Is this thing on?|Tap tap|Don't drop it, or do
+Headphones|Leave me alone|Always tangled, once|You shout without knowing
+National anthem|Stand up straight|Half the crowd hums|Hand on heart
+Choir|Everyone breathes together|One person ruins it|Matching outfits
+Autograph|Bring a pen|Selfies killed it|Doctors could give them too
+Paparazzi|They hide in bushes|Very long lenses|Famous people run from them
+Music festival|Mud or dust, no between|You lose your friends|Toilets are a horror`,
+'Movies and series':`
+Titanic|There was room for two|Three hours and you know the end|Cold
+The Lion King|Everyone cries at the same part|A bad uncle|Held up high
+Shrek|Get out of my place|Onions come up|Ugly but loved
+Harry Potter|Wait for your letter|Great school, terrible safety|A scar
+Spider-Man|Keeps getting remade|Bitten|Good at hanging around
+Batman|Very rich, very sad|Talks in a low voice|Nobody notices it's him
+James Bond|Never spills his drink|New face every few years|Introduces himself strangely
+Jurassic Park|They never learn|Good idea, bad ending|Watch the water in the glass
+Frozen|Parents have heard enough|Sisters|Wear a jacket
+Finding Nemo|A worried dad|Just keep going|Somebody forgets everything
+Black Panther|A hidden country|Crossed arms|Cats and claws
+Squid Game|Childhood, but worse|Don't move|Tracksuits
+Money Heist|Red overalls|The plan has a plan|City names
+Game of Thrones|Don't get attached to anyone|People hated the ending|Family problems
+Friends|They never seem to work|Same couch always free|On a break
+The Simpsons|Never get older|They predict things|Yellow
+Mr Bean|Barely says a word|A teddy and a tiny car|Trouble with simple things
+Barbie|Everyone wore pink|Plastic life|More serious than expected
+Star Wars|Watched in a strange order|Family reveal|Humming weapons
+Avatar|Blue|Years between them|Great in 3D
+Toy Story|They move when you leave|A name under the boot|Growing up is sad
+King Kong|Big feelings, big guy|Climbs things|Loved the wrong girl
+Zombie film|Don't split up|Aim for the head|Slow but they still catch you
+Horror film|Don't go in there|Watch through your fingers|The phone has no signal
+Romantic comedy|They hate each other first|A run through an airport|You know the ending
+Soap opera|He's not really dead|Dramatic pauses|Gogo never misses it
+Reality show|Nothing real about it|People cry in a small room|Someone always storms out
+Cartoon|Anvils fall on people|Saturday mornings|Nobody changes clothes
+Superhero|Pants on the outside|Secret name|Never pays for the damage
+Villain|Explains the plan too early|Better outfits|Strange laugh
+Movie trailer|Shows all the best parts|Deep voice|Coming soon
+Cliffhanger|You shout at the screen|Wait until next week|Just one more episode
+Subtitles|Look down|You miss the picture|Good when someone's chewing
+Oscars|Long thank-yous|A famous slap|Borrowed jewellery
+Pirates|Bad teeth|Something's buried|Arrr`,
+'School days':`
+Homework|The dog gets blamed|Copied in the morning|Sunday night panic
+Detention|You miss the bus|It wasn't me|Sit in silence
+Principal's office|Walk slowly|They phone your mother|The chair is low
+Assembly|Standing too long|Somebody faints|Notices nobody hears
+Tuck shop|Breaktime stampede|Coins in a sweaty hand|Friends appear when you go
+School uniform|Tuck it in|Everyone looks the same|Too big, you'll grow into it
+Exam|You studied the wrong thing|Turn over now|Someone asks for more paper
+Report card|Intercept it|Could do better|Dad goes quiet
+Class clown|Sits at the back|Teacher secretly laughs|Marks suffer
+School bus|The back is for the cool ones|Smells odd|Don't miss it
+Maths|When will we use this?|Show your working|Where did the letters come from?
+Calculator|Upside-down words|You're not always carrying one, they said|Borrowed before a test
+Lunchbox|Swap you|Forgotten over the holidays|Squashed
+Sports day|Eggs and spoons|Parents take it too seriously|Pick a colour
+School play|You were a tree|Mom cried anyway|Forgotten words
+Substitute teacher|Everybody swaps names|Free period|Doesn't know the rules
+Crush|You walk past on purpose|Initials in a book|Friends make it worse
+Bully|Big in that small world|Now sells insurance|Wants your money
+Blackboard|Nails on it|Clean it as punishment|Dusty
+Glue stick|The lid is gone|Some kids ate it|Dries out
+School trip|Stay with your partner|Counting heads|Sleep on the way back
+Fire drill|Nobody's scared|Escapes a lesson|Line up outside
+Library book|Someone drew in it|Stamped|Very, very late
+Best friend|You were the same size once|Matching everything|Sits next to you
+Science lab|Don't drink that|Safety glasses|Something went bang
+Swimming gala|Cheer for people you don't know|Forgot my costume|Echoes
+Prefect|A badge changes people|Nobody likes it|Gets to boss others
+Permission slip|Found at the bottom of the bag|You practised a signature|Due yesterday
+Cheating|A wandering eye|Written on your hand|Same wrong answers
+First day|New shoes hurt|Parents cry more|Where do I sit?
+School photo|Everyone looks awful|Someone blinked|Gogo has it framed
+Spelling test|I before E|Use it in a sentence|Friday nerves
+Break time|Too short|The best subject|Everyone runs
+Love letter|Tick yes or no|Passed along under desks|Read aloud by the teacher
+Backpack|One shoulder is cooler|There's an old banana in there|Heavy for no reason`,
+'Things mom says':`
+Because I said so|End of discussion|No reason given|Works every time
+There's food at home|Crushing news in a car|The answer to takeaways|It's a lie, partly
+Wait till your father gets home|The longest afternoon|A delayed threat|Suddenly you're sweet
+Close the door|You live in a barn?|Flies, heat or money|Shouted from another room
+Put on a jersey|She's the cold one|The weather's not the point|You'll catch something
+Who finished the milk?|Nobody did, of course|An investigation begins|An empty box was put back
+Money doesn't grow on trees|A gardening fact|You asked for something|Said in a shop
+If your friends jumped off a bridge|About following others|A very dramatic example|The answer is meant to be no
+Don't talk to strangers|Advice for outside|The internet broke this rule|About people
+I'm not angry, just disappointed|Worse than shouting|It hurts for years|Quiet voice
+Clean your room|She has a timetable|Push it under the bed|One day she'll throw it out
+We'll see|It means no|Hope, but not really|Two small words
+Five more minutes|At someone's gate, chatting|An hour in real life|You're holding the bags
+Don't make me come up there|She's counting|A threat with distance|Suddenly it's silent
+When I was your age|A long story starts|Barefoot, probably|Things were cheaper
+Eat your vegetables|You'll see better|The dog helps|No dessert until then
+Say thank you|In front of an auntie|A small nudge|Manners
+Take off your shoes|The floor is still wet|At the door|She just cleaned
+You'll understand one day|She was right|Annoying at the time|When you have your own
+Are you even listening?|You weren't|Mm-hmm|Phone in your hand
+That's for guests|Nice plates|You live here, sadly|Hidden biscuits
+Turn that music down|She calls it noise|Through the wall|Thump thump
+Did you greet everyone?|Auntie noticed|Go back inside|Round the room you go
+It's just a little sting|A lie before pain|Cotton wool|Blow on it
+I gave birth to you|The ultimate card|Guilt, instantly|Hours and hours of it
+You're not leaving dressed like that|Turn around|Back to the cupboard|Dad agrees without looking`
+}).map(([k,t])=>[k,t.trim().split('\n').map(l=>{const [w,...h]=l.split('|');return [w,h]})]));
+</script>
+<script>
+{
+const COL=['#ffb02e','#37b7a5','#5b8def','#ff7d52','#9ccc3c','#f7a1c4','#48c1ea','#c99bf2','#e8d24a','#e06666'];
+const app=document.getElementById('app'),KEY='imposter-game-1';
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const rnd=n=>Math.floor(Math.random()*n);
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
+const TWISTS=[['Sound effects','Your clue must be a noise. No real words.'],['Charades','No talking. Act out your clue.'],['Question time','Your clue must be a question.'],['Gogo mode','Give your clue the way your gogo would say it.'],['Three words','Your clue must be exactly three words.'],['Bad review','Give a one-star review of it.'],['Copycat','Start your clue with the last word of the clue before yours.'],['Film trailer','Give your clue in a deep movie trailer voice.'],['Speed round','Three seconds each. Hesitate and you look guilty.'],['Love letter','Give your clue as if you are in love with it.'],['Memory','Say when you last saw, did or heard it. The imposter must lie.'],['Poker face','Nobody may smile or laugh. If you do, you give a second clue.'],['Sing it','Sing your clue to any tune.'],['Opposites','Say something it is definitely not.'],['Whisper','Whisper your clue to the person on your left. They say it out loud.'],['Colour code','Your clue must be a colour. Explain nothing.'],['Number crunch','Your clue must be a number.'],['Breaking news','Deliver your clue like a news reader.'],['Commentator','Give your clue like a sports commentator.'],['Emoji face','Pull one face. That is your clue.'],['Eyes closed','Everyone gives clues with eyes shut. No peeking.'],['Backwards','Go around the circle the other way, starting with the last person.'],['One letter','Every clue must start with the first letter of your own name.'],['Feelings only','Say how it makes you feel, in one word.'],['Sell it','Sell it to the group in one sentence.'],['Hands up','Use one hand to show its size, then say one word.'],['Rhyme time','Your clue must rhyme with the clue before yours.'],['Robot voice','Talk like a machine until the vote.'],['Time machine','Say who in history would love it, and nothing else.'],['Blame game','Say which player here it reminds you of. No reasons until the vote.'],['Double trouble','Two rounds of clues this time, one word each.'],['Secret agent','Give your clue like a spy passing on a code.']];
+const MISSIONS=['Get {p} to say "no way".','Make someone ask you to repeat yourself.','Accuse {p} before the timer is halfway.','Say the word "obviously" three times.','Get someone to say the name of a food.','Agree with everything {p} says.','Touch your nose every time {p} talks.','Get two people arguing with each other.','Say "trust me" without anyone laughing.','Make {p} laugh.','Defend {p}, no matter what.','Get someone to say "braai".','Change your mind about who is guilty, out loud, twice.','Sneak an animal into a sentence.','Do not say anyone\'s name all round.','Get {p} to swear they are innocent.','Compliment three people.','Be the last person to point.','Start a sentence with "My lawyer says".','Get someone to defend themselves for no reason.','Clap once and make it look natural.','Sneak the name of a country into a sentence.','Get a high five from someone.','Say "interesting" after two people\'s clues.','Get {p} to look behind them.','Stand up before the vote without anyone asking why.'];
+const DARES=['Do your best impression of someone in the room.','Talk in a posh accent until the next round ends.','Dance for 15 seconds with no music.','Let the group pick your next profile photo pose.','Say the alphabet backwards, as far as you can get.','Give everyone in the room a compliment.','Sing the chorus of your favourite song.','Act like a chicken until someone laughs.','Tell your most embarrassing school story.','Hold a plank for 20 seconds.','Speak only in questions for two minutes.','Do a catwalk across the room and back.','Show the fifth photo in your gallery, or do ten star jumps.','Fetch a drink of water for the winner.','Balance something on your head for a minute.','Make up a four-line rap about the winner.','Call everyone "your majesty" next round.','Do your best hadeda call.','Be a statue until the next round starts.','Say a tongue twister three times fast.','Swap seats with whoever the group picks.','Tell a joke. If nobody laughs, tell another.','Wear something of yours back to front for a round.','Commentate on the room like a rugby match for 20 seconds.','Give a 20-second speech on why socks are great.','Moonwalk, or try to.'];
+// when: secret = bought and used at once on your own turn; talk / vote = kept, then played out loud
+const CARDS={
+peek:['Peek',80,'secret','Shows you one player who is not the imposter. If you are the imposter, you get the first letter of the word.'],
+clue:['Extra hint',40,'secret','Shows you a hint for the word. Imposters get a brand-new one.'],
+cash:['Double money',40,'secret','Doubles whatever you win this round.'],
+freeze:['Freeze',40,'talk','Pick a player. They may not speak or gesture for 30 seconds.',1],
+again:['Say more',30,'talk','Pick a player. They must give another clue right now.',1],
+dodge:['Twist dodge',20,'talk','You may ignore this round\'s twist.'],
+pick:['Pickpocket',30,'talk','Pick a player. Half the time you take R60. Half the time they catch you and take R30.',1],
+two:['Double vote',50,'vote','Your finger counts as two.'],
+shield:['Shield',90,'vote','If you get voted out, the vote is cancelled once. Everyone talks for 30 seconds and votes again.']};
+const TOG=[['hint','Sneaky hints','Imposters get a vague hint.'],['shop','Money and wild cards','Earn rands, buy tricks.'],['twists','Clue twists','A silly rule for giving clues each round.'],['chaos','Chaos rounds','Sometimes nobody is the imposter. Sometimes everybody is.'],['joker','The Joker','Knows the word, but wants to get voted out.',5],['det','The Detective','Can secretly check one player.',6],['miss','Secret missions','Private tasks for bonus money.'],['dares','Dares','A silly forfeit for one of the losers.']];
+const OWN='Our own',START=100;
+const newP=id=>({id,name:'',score:0,cash:START,cards:{}});
+let S={v:3,phase:'setup',next:5,players:[0,1,2,3,4].map(newP),packs:['Mzansi','Food','Places','Animals','Around home','Activities'],own:'',imps:1,hint:true,shop:true,twists:true,chaos:true,joker:true,det:true,miss:true,dares:true,twist:-1,mins:3,used:[],hi:{}};
+
+// One cartoon head. sly = wearing the fake nose and glasses.
+const head=(id,sly)=>{const c=COL[id%10],v=id%5,h='#2b0716';
+ const hair=['<path d="M22 42Q28 10 60 12T98 42Q78 30 60 32T22 42" fill="'+h+'"/>',
+ '<circle cx="60" cy="16" r="12" fill="'+h+'"/><path d="M24 40Q34 18 60 18T96 40Q60 24 24 40" fill="'+h+'"/>',
+ '<path d="M22 40Q26 12 60 12T98 40Z" fill="#fff"/><path d="M60 40h52q4-9-12-9H60z" fill="#ffd23f"/>',
+ '<path d="M30 30L36 4l13 16L60 2l11 18L84 4l6 26Q60 14 30 30" fill="'+h+'"/>',
+ '<path d="M48 18Q50 4 58 14 64 0 68 16" fill="none" stroke="'+h+'" stroke-width="6" stroke-linecap="round"/>'][v];
+ const look=sly?5:0;
+ return `<path d="M8 130Q10 104 42 102h36q32 2 34 28z" fill="${c}"/><path d="M8 130Q10 104 42 102h36q32 2 34 28z" fill="#2b0716" opacity=".28"/>
+ <path d="M20 60Q20 14 60 14t40 46-40 50-40-50" fill="${c}"/><path d="M84 24Q98 36 100 60q0 50-40 50-12 0-21-7 40-4 45-79" fill="#2b0716" opacity=".14"/>${hair}
+ <circle cx="45" cy="58" r="10" fill="#fff"/><circle cx="77" cy="58" r="10" fill="#fff"/><circle cx="${46+look}" cy="59" r="5" fill="${h}"/><circle cx="${78+look}" cy="59" r="5" fill="${h}"/>
+ ${sly?`<g fill="none" stroke="${h}" stroke-width="5"><circle cx="45" cy="58" r="15"/><circle cx="77" cy="58" r="15"/></g><path d="M61 58q-12 22 0 23t0-23" fill="#f4907a"/><path d="M61 80q-12-5-25 10 14 4 25-3 11 7 25 3-13-15-25-10" fill="${h}"/>`
+ :['<path d="M48 82q13 13 26 0" fill="none" stroke="#2b0716" stroke-width="5" stroke-linecap="round"/>','<ellipse cx="61" cy="87" rx="7" ry="8" fill="#2b0716"/>','<path d="M47 80h28q-3 16-14 16T47 80" fill="#2b0716"/>'][id%3]}`};
+const face=(id,sly)=>`<svg viewBox="0 0 120 130" aria-hidden="true">${head(id,sly)}</svg>`;
+const crowd=()=>`<svg class="crowd" viewBox="0 0 400 190" role="img" aria-label="A crowd of cartoon faces, one in a fake nose and glasses"><rect width="400" height="190" fill="#ffd23f"/><path d="M200 190L-60-20h110zM200 190L130-20h80zM200 190L300-20h130z" fill="#ffc21a"/>
+ ${[[8,-8],[6,72],[9,152],[5,232],[7,308]].map(([i,x])=>`<g transform="translate(${x} 34) scale(.82)" opacity=".9">${head(i)}</g>`).join('')}
+ ${[[1,-18],[3,60],[2,250],[0,322]].map(([i,x])=>`<g transform="translate(${x} 78) scale(.94)">${head(i)}</g>`).join('')}<g transform="translate(131 42) scale(1.16)">${head(4,true)}</g></svg>`;
+
+
+const P=id=>S.players.find(p=>p.id===id);
+const nm=p=>{const i=S.players.indexOf(p),n=p.name.trim()||'Player '+(i+1);
+ const same=S.players.filter((q,j)=>j<i&&(q.name.trim()||'Player '+(j+1)).toLowerCase()===n.toLowerCase()).length;return same?n+' ('+(same+1)+')':n};
+const N=id=>nm(P(id)),names=ids=>ids.map(N).join(ids.length>2?', ':' and ');
+const maxImps=()=>Math.min(3,Math.floor((S.players.length-1)/2));
+const ownWords=()=>S.own.split('\n').map(l=>l.split('|').map(x=>x.trim()).filter(Boolean)).filter(a=>a.length).map(([w,...h])=>[w.slice(0,40),h.length?h.slice(0,3).map(x=>x.slice(0,70)):['It comes from your own pack']]);
+const packWords=k=>k===OWN?ownWords():PACKS[k]||[];
+const bank=()=>S.packs.flatMap(k=>packWords(k).map(([w,h])=>[k,w,h]));
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const chips=(act,opts,on)=>`<div class="wrap">${opts.map(([v,l])=>`<button data-a="${act}" data-v="${v}" aria-pressed="${on(v)}">${l}</button>`).join('')}</div>`;
+const quit='<button class="quiet" data-a="quit">End round</button>';
+const many=()=>S.need>1;
+const pickOther=(id,ok=()=>true)=>{const a=S.players.filter(p=>p.id!==id&&ok(p.id));return a.length?a[rnd(a.length)].id:null};
+const bankLine=()=>{const n=bank(),l=n.filter(x=>!S.used.includes(x[1])).length;return `${n.length} words picked, ${l} not played yet. No repeats until they're all used.`};
+
+const V={
+setup:()=>`${crowd()}<div><h1 tabindex="-1">Imposter</h1><p>Everyone knows the secret word except the imposter. Find the bluffer, and don't fall for the Joker.</p></div>
+<section class="panel"><h2>Who's playing?</h2>${S.players.map((p,i)=>`<div class="row">${face(p.id)}<input id="name-${p.id}" data-p="${p.id}" maxlength="16" autocomplete="off" aria-label="Name of player ${i+1}" placeholder="Player ${i+1}" value="${esc(p.name)}"><b>${S.shop?'R'+p.cash:p.score||''}</b><button data-a="drop" data-v="${p.id}" aria-label="Remove player ${i+1}" ${S.players.length<4?'disabled':''}>×</button></div>`).join('')}
+<button class="add" data-a="add" ${S.players.length>19?'disabled':''}>Add player</button>${S.players.some(p=>p.score||p.cash!==START)?'<button class="quiet dk" data-a="zero">Reset scores, money and cards</button>':''}</section>
+<section class="panel"><h2>Word packs</h2>${chips('pack',[...Object.keys(PACKS),...(ownWords().length?[OWN]:[])].map(k=>[k,k]),v=>S.packs.includes(v))}<p id="bank">${bankLine()}</p>
+<label for="own"><b>Your own pack</b><br>One word, name or inside joke per line. Add hints after a | if you like.</label>
+<textarea id="own" rows="4" placeholder="Uncle Sipho's car | It never starts | You can hear it coming">${esc(S.own)}</textarea></section>
+<section class="panel"><h2>Imposters</h2>${chips('imps',Array.from({length:maxImps()},(_,i)=>[i+1,i+1]),v=>S.imps===v)}<h2>Discussion timer</h2>${chips('mins',[[2,'2 min'],[3,'3 min'],[5,'5 min'],[0,'No timer']],v=>S.mins===v)}</section>
+<section class="panel"><h2>Extras</h2>${TOG.map(([k,l,d,min])=>`<div class="sw"><div><b>${l}</b><br>${min>S.players.length?`Needs ${min} or more players.`:d}</div><button data-a="tog" data-v="${k}" aria-label="${l}" aria-pressed="${S[k]}" ${min>S.players.length?'disabled':''}>${S[k]?'On':'Off'}</button></div>`).join('')}</section>
+<div class="foot"><button class="go" data-a="start">Deal the words</button></div>`,
+
+deal:()=>{const id=S.order[S.turn],last=S.turn===S.order.length-1;return `<div class="mid">${face(id)}<div><h1 tabindex="-1">Pass to ${esc(N(id))}</h1><p>Player ${S.turn+1} of ${S.order.length}. Nobody else look!</p></div>
+<button class="card" id="card">${COVER}</button>${S.msg?`<p role="status">${esc(S.msg)}</p>`:''}
+${S.shop||S.detId!==null?`<button id="moves" data-a="moves" aria-expanded="${!!S.open}" ${S.seen?'':'disabled'}>${S.open?'Close secret moves':'Secret moves'}</button>`:''}${S.open?moves(id):''}
+<button class="go" id="next" data-a="next" ${S.seen?'':'disabled'}>${last?'Everyone has peeked':'Hide and pass on'}</button>${quit}</div>`},
+
+talk:()=>`<div class="mid"><h1 tabindex="-1">${S.revote?'Talk again, then revote':esc(N(S.first))+' goes first'}</h1>
+${S.twist>=0&&!S.revote?`<div class="panel full"><p>This round's twist</p><h2 style="font-size:32px">${TWISTS[S.twist][0]}</h2><p>${TWISTS[S.twist][1]}</p><button class="add" data-a="swap">Swap twist</button></div>`:''}
+<p>${S.revote?'A shield cancelled the vote.':S.twist>=0?'Go around the circle, one clue each.':'Go around the circle, one short clue each. Too obvious helps the imposter; too vague looks guilty.'}</p>
+${S.end?'<div class="big clock" id="clock" role="timer"></div><div class="bar"><i id="fill"></i></div><button data-a="more">Add 30 seconds</button>':''}
+${wild()}<button class="go" data-a="vote">Time to vote</button>${quit}</div>`,
+
+vote:()=>`<div><h1 tabindex="-1">Who's the imposter?</h1><p>On three, everyone points. Then tap ${many()?`the ${S.need} people`:'the person'} with the most fingers. If it's a tie, argue and point again.</p></div>
+<div class="pick">${S.players.map(p=>`<button data-a="accuse" data-v="${p.id}" aria-pressed="${S.accused.includes(p.id)}">${face(p.id)}${esc(nm(p))}</button>`).join('')}</div>
+${S.chaos?`<p>Smell a chaos round? The whole group must agree.</p><div class="two"><button data-a="call" data-v="none" aria-pressed="${S.call==='none'}">Nobody is</button><button data-a="call" data-v="all" aria-pressed="${S.call==='all'}">Everybody is</button></div>`:''}${wild()}
+<div class="foot"><button class="go" data-a="lock" ${S.call||S.accused.length===S.need?'':'disabled'}>Lock it in</button></div>`,
+
+guess:()=>`<div class="mid"><div class="faces">${S.imp.map(i=>face(i,true)).join('')}</div><h1 tabindex="-1">Caught! It was ${esc(names(S.imp))}</h1><p>One last chance: say the secret word out loud to steal the win.</p>
+${S.shown?`<div class="panel full"><p>The word was</p><div class="big" style="font-size:40px">${esc(S.word)}</div></div><p>Did ${many()?'they':esc(N(S.imp[0]))} guess it?</p><div class="two"><button class="go" data-a="end" data-v="1">Yes</button><button class="go" data-a="end" data-v="0">No</button></div>`:'<button class="go" data-a="show">Guess made, show the word</button>'}</div>`,
+
+end:()=>{const w=S.win,m=S.imp.length>1,it=esc(names(S.imp));
+ const T={crew:['The group wins!',`${it} got caught and missed the word.`],steal:[m?'The imposters win!':'The imposter wins!',`${it} got caught but stole it with the right word.`],imp:[m?'The imposters win!':'The imposter wins!',`It was ${it}, and you didn't catch them${m?' all':''}.`],joker:['The Joker wins!',`${S.jok>=0?esc(N(S.jok)):''} tricked you all. ${S.imp.length?`The real imposter${m?'s were':' was'} ${it}.`:'And nobody was the imposter. Chaos!'}`],called:['You called the chaos!',S.mode==='all'?'Every single one of you was the imposter.':'Nobody was the imposter.'],fooled:['Chaos wins!',S.mode==='all'?'Every single one of you was the imposter.':'Nobody was the imposter. You argued over nothing.']}[w];
+ const show=w==='joker'?[S.jok]:S.imp.length?S.imp.slice(0,6):S.order.slice(0,3);
+ const extra=[S.jok>=0&&w!=='joker'?esc(N(S.jok))+' was the Joker.':'',S.detId!==null?esc(N(S.detId))+' was the Detective.':''].join(' ');
+ return `<div class="mid" style="flex:none"><div class="faces">${show.map(i=>face(i,S.imp.includes(i))).join('')}</div><h1 tabindex="-1">${T[0]}</h1><p>${T[1]} The word was <b>${esc(S.word)}</b>.${S.hint&&S.imp.length&&S.mode!=='all'?` The hint: "${esc(S.hs[S.h0])}".`:''} ${extra}</p></div>
+${S.mis.length?`<section class="panel"><h2>Secret missions</h2>${S.mis.map((x,i)=>`<div><b>${esc(N(x.id))}:</b> ${esc(fill(x))}${x.done===undefined?`<div class="two" style="margin-top:8px"><button class="add" data-a="mis" data-v="${i}" data-ok="1">Did it</button><button class="add" data-a="mis" data-v="${i}">Failed</button></div>`:`<br>${x.done?'Done'+(S.shop?', +R40':', +1 point'):'Failed'}`}</div>`).join('')}</section>`:''}
+${S.dare?`<section class="panel"><h2>Dare for ${esc(N(S.dare.id))}</h2><p>${DARES[S.dare.t]}</p>${S.dare.done===undefined?`<div class="two"><button class="add" data-a="dare" data-ok="1">Did it${S.shop?', +R20':''}</button><button class="add" data-a="dare">Chickened out</button></div><button class="quiet dk" data-a="dareswap">Different dare</button>`:`<p><b>${S.dare.done?'Respect.':'Chicken.'}</b></p>`}</section>`:''}
+<section class="panel"><h2>Scores</h2><ol>${[...S.players].sort((a,b)=>b.score-a.score||b.cash-a.cash).map(p=>`<li>${face(p.id,S.imp.includes(p.id))}<span>${esc(nm(p))}${S.shop&&S.gain[p.id]?`<br><small>+R${S.gain[p.id]} this round</small>`:''}</span><b>${p.score} pt${p.score===1?'':'s'}${S.shop?`<br><small>R${p.cash}</small>`:''}</b></li>`).join('')}</ol></section>
+<button class="go" data-a="start">Play again</button><button data-a="setup">Change players or words</button>`}};
+
+const COVER='<span class="big">Hold to peek</span><span>Let go to hide it</span>';
+const fill=x=>MISSIONS[x.t].replace('{p}',x.p===null?'someone':N(x.p));
+// The private panel on your own turn. Everyone has it, so opening it gives nothing away.
+const moves=id=>{const p=P(id);return `<div class="panel full left">${id===S.detId?(S.checked===null?`<h2>Detective: check one player</h2><div class="wrap">${S.order.filter(i=>i!==id).map(i=>`<button data-a="check" data-v="${i}">${esc(N(i))}</button>`).join('')}</div>`:'<p>Check done. Hold the card to see the answer.</p>'):''}
+${S.shop?`<h2>You have R${p.cash}</h2>${Object.entries(CARDS).map(([k,[n,c,w,d]])=>{const u=w==='secret'&&(S.sec[id]||[]).includes(k),own=p.cards[k]||0;return `<div class="sw"><div><b>${n}</b>${own?` (you have ${own})`:''}<br>${d}</div><button data-a="buy" data-v="${k}" aria-label="Buy ${n} for R${c}" ${u||p.cash<c?'disabled':''}>${u?'Used':'R'+c}</button></div>`}).join('')}<p>The first three work right away. Keep the others and play them out loud later.</p>`:id===S.detId?'':'<p>Nothing for you here this round. Act normal.</p>'}</div>`};
+// Out-loud cards. You pick your own name first, so nobody sees who holds what.
+const wild=()=>{if(!S.shop)return '';const log=S.log.map(l=>`<p class="log">${esc(l)}</p>`).join('')+'<p class="log" id="freeze" hidden></p>',y=S.play;
+ if(!y)return log+'<button data-a="play">Play a wild card</button>';
+ let h;if(y.k)h=`<h2>${CARDS[y.k][0]}: on who?</h2><div class="wrap">${S.order.filter(i=>i!==y.id).map(i=>`<button data-a="target" data-v="${i}">${esc(N(i))}</button>`).join('')}</div>`;
+ else if(y.id!==undefined){const c=Object.entries(P(y.id).cards).filter(([k,n])=>n>0&&CARDS[k]&&CARDS[k][2]===S.phase&&!(k==='dodge'&&S.twist<0)&&!(k==='shield'&&S.shields.includes(y.id)));
+  h=`<h2>${esc(N(y.id))}'s cards</h2>${c.length?c.map(([k,n])=>`<div class="sw"><div><b>${CARDS[k][0]}</b> (${n})<br>${CARDS[k][3]}</div><button data-a="card" data-v="${k}" aria-label="Play ${CARDS[k][0]}">Play</button></div>`).join(''):`<p>No cards to play ${S.phase==='vote'?'during the vote':'right now'}. Buy some on your next secret turn.</p>`}`}
+ else h=`<h2>Who's playing a card?</h2><div class="wrap">${S.order.map(i=>`<button data-a="who" data-v="${i}">${esc(N(i))}</button>`).join('')}</div>`;
+ return log+`<div class="panel full left">${h}<button class="quiet dk" data-a="unplay">Cancel</button></div>`};
+
+const draw=top=>{app.innerHTML=V[S.phase]();save();tick();if(top){scrollTo(0,0);app.querySelector('h1')?.focus({preventScroll:true})}};
+const go=p=>{S.phase=p;S.play=null;draw(true)};
+let buzzed=false;
+const buzz=()=>{try{navigator.vibrate?.([300,120,300])}catch(e){}};
+const tick=()=>{const f=document.getElementById('freeze');if(f){const l=S.ice?Math.ceil((S.ice.until-Date.now())/1000):0;f.hidden=l<=0;if(l>0)f.textContent=`${N(S.ice.id)} is frozen for ${l} more second${l===1?'':'s'}`}
+ const c=document.getElementById('clock');if(!c)return;const l=Math.max(0,Math.ceil((S.end-Date.now())/1000));
+ c.textContent=l?Math.floor(l/60)+':'+String(l%60).padStart(2,'0'):"Time's up";c.style.fontSize=l?'':'52px';
+ document.getElementById('fill').style.width=Math.min(100,l/S.total*100)+'%';
+ if(!l&&!buzzed){buzzed=true;buzz()}};
+setInterval(tick,250);
+
+// Money: R20 each for playing, then R50 group win, R100 imposter win, R120 Joker win
+const win=w=>{S.win=w;S.gain={};const lose=[];
+ S.players.forEach(p=>{const i=S.imp.includes(p.id),j=p.id===S.jok;let pt=0,r=20;
+  if(w==='joker'){if(j){pt=3;r+=120}}else if(w==='crew'){if(!i){pt=1;r+=50}}else if(w==='called'){pt=1;r+=50}else if(w!=='fooled'&&i){pt=2;r+=100}
+  if(!pt)lose.push(p.id);if((S.sec[p.id]||[]).includes('cash'))r*=2;p.score+=pt;if(S.shop){p.cash+=r;S.gain[p.id]=r}});
+ S.dare=S.dares&&lose.length?{id:lose[rnd(lose.length)],t:rnd(DARES.length)}:null;go('end')};
+const spend=(id,k)=>{P(id).cards[k]--};
+const act=(id,k,to)=>{const a=N(id);spend(id,k);let m;
+ if(k==='freeze'){S.ice={id:to,until:Date.now()+30000};m=`${a} froze ${N(to)}. Not a word!`}
+ if(k==='again')m=`${a} says: ${N(to)}, give us another clue!`;
+ if(k==='dodge')m=`${a} dodges the twist.`;
+ if(k==='pick'){if(rnd(2)){const r=Math.min(60,P(to).cash);P(to).cash-=r;P(id).cash+=r;m=`${a} pickpocketed R${r} from ${N(to)}.`}else{const r=Math.min(30,P(id).cash);P(id).cash-=r;P(to).cash+=r;m=`${N(to)} caught ${a} pickpocketing and took R${r}.`}}
+ if(k==='two')m=`${a}'s finger counts as two.`;
+ if(k==='shield'){S.shields.push(id);m=`${a} has a shield up.`}
+ S.log=[...S.log,m].slice(-5);S.play=null;draw()};
+
+const A={
+add(){const id=S.next++;S.players.push(newP(id));draw();document.getElementById('name-'+id).focus()},
+drop(v){if(S.players.length<4)return;S.players=S.players.filter(p=>p.id!==+v);S.imps=Math.min(S.imps,maxImps());draw()},
+zero(){S.players.forEach(p=>{p.score=0;p.cash=START;p.cards={}});draw()},
+pack(v){if(!S.packs.includes(v))S.packs.push(v);else{const l=S.packs.filter(x=>x!==v);if(l.some(k=>packWords(k).length))S.packs=l}draw()},
+imps(v){S.imps=+v;draw()},mins(v){S.mins=+v;draw()},tog(v){S[v]=!S[v];draw()},
+swap(){S.twist=(S.twist+1+rnd(TWISTS.length-1))%TWISTS.length;draw()},
+start(){S.packs=S.packs.filter(k=>packWords(k).length);if(!S.packs.length)S.packs=['Mzansi'];
+ const all=bank();let pool=all.filter(x=>!S.used.includes(x[1]));
+ if(!pool.length){const w=all.map(x=>x[1]);S.used=S.used.filter(x=>!w.includes(x));pool=all}
+ // A typed-in pack is small, so give it a one in four chance while it still has new words
+ const mine=pool.filter(x=>x[0]===OWN);if(mine.length&&rnd(4)===0)pool=mine;
+ [S.pack,S.word,S.hs]=pool[rnd(pool.length)];S.used.push(S.word);
+ S.h0=S.hi[S.word]===undefined?rnd(S.hs.length):(S.hi[S.word]+1)%S.hs.length;S.hi[S.word]=S.h0;
+ S.need=S.imps;S.order=S.players.map(p=>p.id);const n=S.order.length,m=shuffle(S.order);
+ S.mode=S.chaos&&Math.random()<.14?(rnd(2)?'all':'none'):'';
+ S.imp=S.mode==='all'?m:S.mode==='none'?[]:m.slice(0,S.imps);
+ const free=m.slice(S.imps);S.jok=S.joker&&n>4&&S.mode!=='all'?free[0]:-1;S.detId=S.det&&n>5&&S.mode!=='all'?free[1]:null;S.checked=null;
+ const q=shuffle(MISSIONS.map((_,i)=>i));S.mis=S.miss?shuffle(S.order).slice(0,Math.max(1,Math.round(n/3))).map((id,i)=>({id,t:q[i],p:pickOther(id)})):[];
+ S.twist=S.twists?(S.twist+1+rnd(TWISTS.length-1))%TWISTS.length:-1;S.first=S.order[rnd(n)];
+ Object.assign(S,{turn:0,seen:false,shown:false,open:false,msg:'',accused:[],call:'',end:0,sec:{},notes:{},log:[],shields:[],ice:null,play:null,revote:false});go('deal')},
+moves(){S.open=!S.open;draw()},
+check(v){S.checked=+v;note(S.detId,`${N(+v)} is ${S.imp.includes(+v)?'AN IMPOSTER':'not an imposter'}.`);S.msg='Done. Hold the card again to see it.';draw()},
+buy(k){const id=S.order[S.turn],p=P(id),[n,c,w]=CARDS[k];if(p.cash<c||(w==='secret'&&(S.sec[id]||[]).includes(k)))return;p.cash-=c;
+ if(w==='secret'){(S.sec[id]??=[]).push(k);const im=S.imp.indexOf(id);
+  if(k==='peek')note(id,im>=0?`Peek: the word starts with "${S.word[0].toUpperCase()}".`:`Peek: ${N(pickOther(id,i=>!S.imp.includes(i)))} is not the imposter.`);
+  if(k==='clue')note(id,im<0?`Hint for the word: ${S.hs[S.h0]}`:S.hs.length<2&&S.hint?`Extra hint: the word has ${[...S.word.replace(/[^\p{L}\p{N}]/gu,'')].length} letters.`:`Extra hint: ${S.hs[(S.h0+im+(S.hint?1:0))%S.hs.length]}`);
+  if(k==='cash')note(id,'Double money is on.');S.msg='Done. Hold the card again to see it.'}
+ else{p.cards[k]=(p.cards[k]||0)+1;S.msg='Card bought. Keep it quiet.'}draw()},
+next(){if(!S.seen)return;S.seen=false;S.open=false;S.msg='';if(++S.turn<S.order.length)return draw(true);
+ S.total=S.mins*60;S.end=S.mins?Date.now()+S.total*1000:0;buzzed=false;go('talk')},
+more(){S.end=Math.max(S.end,Date.now())+30000;S.total=Math.max(S.total,(S.end-Date.now())/1000);buzzed=false;tick();save()},
+play(){S.play={};draw()},unplay(){S.play=null;draw()},who(v){S.play={id:+v};draw()},
+card(k){if(!(P(S.play.id).cards[k]>0))return;if(CARDS[k][4]){S.play.k=k;draw()}else act(S.play.id,k)},
+target(v){act(S.play.id,S.play.k,+v)},
+vote(){go('vote')},
+accuse(v){v=+v;S.call='';S.accused=S.accused.includes(v)?S.accused.filter(x=>x!==v):[...S.accused,v].slice(-S.need);draw()},
+call(v){S.call=S.call===v?'':v;S.accused=[];draw()},
+lock(){if(S.call)return win(S.mode?(S.call===S.mode?'called':'fooled'):'imp');
+ const sh=S.accused.find(i=>S.shields.includes(i));
+ if(sh!==undefined){S.shields=S.shields.filter(i=>i!==sh);S.log=[...S.log,`${N(sh)}'s shield broke the vote. It's gone now.`].slice(-5);S.accused=[];S.revote=true;S.total=30;S.end=Date.now()+30000;buzzed=false;return go('talk')}
+ if(S.accused.includes(S.jok))return win('joker');if(S.mode)return win('fooled');
+ S.accused.every(i=>S.imp.includes(i))?go('guess'):win('imp')},
+show(){S.shown=true;draw()},end(v){win(v==='1'?'steal':'crew')},setup(){go('setup')},
+mis(v,b){const x=S.mis[v];if(x.done!==undefined)return;x.done=b.dataset.ok?1:0;if(x.done){const p=P(x.id);if(S.shop){p.cash+=40;S.gain[x.id]+=40}else p.score++}draw()},
+dare(v,b){if(S.dare.done!==undefined)return;S.dare.done=b.dataset.ok?1:0;if(S.dare.done&&S.shop){P(S.dare.id).cash+=20;S.gain[S.dare.id]+=20}draw()},
+dareswap(){S.dare.t=(S.dare.t+1+rnd(DARES.length-1))%DARES.length;draw()},
+quit(v,b){if(b.dataset.sure)return go('setup');b.dataset.sure=1;b.textContent='Tap again to end the round'}};
+const note=(id,t)=>(S.notes[id]??=[]).push(t);
+
+app.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;const {a,v}=b.dataset;A[a](v,b);
+ if(v!==undefined&&!document.activeElement?.closest('#app'))app.querySelector(`[data-a="${a}"][data-v="${CSS.escape(v)}"]`)?.focus({preventScroll:true})});
+app.addEventListener('input',e=>{const p=e.target.dataset.p;if(p!==undefined){P(+p).name=e.target.value;save()}
+ if(e.target.id==='own'){const had=ownWords().length;S.own=e.target.value;if(!had&&ownWords().length&&!S.packs.includes(OWN))S.packs.push(OWN);document.getElementById('bank').textContent=bankLine();save()}});
+app.addEventListener('change',e=>{if(e.target.id==='own')setTimeout(()=>{if(S.phase==='setup'&&!/INPUT|TEXTAREA/.test(document.activeElement?.tagName))draw()},250)});
+app.addEventListener('keydown',e=>{if(e.target.dataset.p!==undefined&&e.key==='Enter'){const f=[...app.querySelectorAll('[data-p]')],n=f[f.indexOf(e.target)+1];n?n.focus():e.target.blur()}});
+
+// Peek: the word is only in the page while the card is held.
+const secret=()=>{const id=S.order[S.turn],im=S.imp.indexOf(id),x=S.mis.find(x=>x.id===id);
+ return (im>=0?`<span>${many()?'You are an':'You are the'}</span><span class="big">Imposter</span><span>${S.hint?'Hint: '+esc(S.hs[(S.h0+im)%S.hs.length]):'Blend in and bluff'}</span>`
+ :`<span>The secret word is</span><span class="big">${esc(S.word)}</span><span>${id===S.jok?"You're the Joker. Act guilty and get voted out!":id===S.detId?"You're the Detective. Open Secret moves to check one player.":"Don't say it out loud"}</span>`)
+ +(x?`<span class="mi">Secret mission: ${esc(fill(x))}</span>`:'')+(S.notes[id]||[]).map(t=>`<span class="mi">${esc(t)}</span>`).join('')};
+let held=false;
+const peek=on=>{const c=document.getElementById('card');if(on===held)return;held=on;if(!c)return;
+ if(on){c.innerHTML=secret();S.seen=true;save()}
+ else{c.innerHTML=COVER;for(const i of ['next','moves']){const b=document.getElementById(i);if(b)b.disabled=!S.seen}}};
+app.addEventListener('pointerdown',e=>{if(e.target.closest('#card'))peek(true)});
+for(const t of ['pointerup','pointercancel','blur'])addEventListener(t,()=>peek(false));
+document.addEventListener('visibilitychange',()=>peek(false));
+app.addEventListener('contextmenu',e=>{if(e.target.closest('#card'))e.preventDefault()});
+app.addEventListener('keydown',e=>{if(e.target.id==='card'&&(e.key===' '||e.key==='Enter')){e.preventDefault();peek(true)}});
+addEventListener('keyup',()=>peek(false));
+
+const boot=d=>{let o=d&&d.phase?d:null;if(!o)try{o=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+ if(o&&V[o.phase]&&Array.isArray(o.players)&&o.players.length>2){const old=o.v!==3;S={...S,...o,v:3};
+  S.players=S.players.map(p=>({...newP(p.id),...p}));if(old){S.phase='setup';S.packs=[...new Set([...S.packs,'Around home','Activities'])]}}draw()};
+const hot=window.claude?.hot;hot?.snapshot?.(()=>S);
+hot?.ready?hot.ready(boot):boot(hot?.data);
+}
+</script>
+<script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{})</script>
+</body>
+</html>
